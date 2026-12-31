@@ -1,4 +1,4 @@
-# Hello, World — Buku Kenangan Tahun Baru
+# Harapan & Doa Kita
 
 Aplikasi Next.js App Router dengan Neon PostgreSQL, Drizzle ORM, dan Vercel Functions. Tampilan lama ada di `dist/index.html` sebagai referensi lokal, sedangkan versi Next.js menggunakan database bersama.
 

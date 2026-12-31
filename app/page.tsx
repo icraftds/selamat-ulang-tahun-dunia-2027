@@ -27,7 +27,6 @@ export default function Home() {
       <h1>Selamat ulang tahun, <em>Dunia!</em></h1>
       <p className="message">Untuk semua mimpi yang belum terwujud, cerita yang belum ditulis, dan hari-hari indah yang menanti kita.</p>
       <div className="action">
-        <p className="hint">Klik atau sentuh langit untuk menyalakan kembang api.</p>
         <div className="hero-links"><Link className="primary-link" href="/wish/create">✧ Tulis harapanmu</Link><Link className="secondary-link" href="/wishes">Semua harapan kita</Link></div>
       </div>
     </section>
