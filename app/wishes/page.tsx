@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RouteLink as Link } from "@/components/RouteLink";
 import { WishCards } from "@/components/WishCards";
+import { WishFeed } from "@/components/WishFeed";
 import { CardsSkeleton } from "@/components/Skeleton";
 import { DataLoadError } from "@/components/DataLoadError";
 import { countWishes,databaseConfigured,listWishes,WISH_PAGE_SIZE } from "@/lib/db";
@@ -18,16 +19,14 @@ async function AllWishes({page}: {page:number}) {
   } catch {
     return <DataLoadError message="Daftar ucapan belum dapat dimuat. Coba lagi sebentar." />;
   }
-  const pages = Math.max(1,Math.ceil(total/WISH_PAGE_SIZE));
   return <>
     <div className="wall-heading"><h2 className="section-heading">Ucapan tersimpan</h2><span id="wish-total">{total} harapan tersimpan</span></div>
     {!databaseConfigured() && <p className="setup-note">Database belum terhubung. Koneksi Neon diperlukan untuk menyimpan ucapan bersama.</p>}
-    {wishes.length ? <WishCards items={wishes}/> : <p className="empty-state">{total ? "Tidak ada ucapan pada halaman ini." : "Belum ada ucapan tersimpan."} <Link className="nav-link" href={total?"/wishes":"/wish/create"}>{total?"Kembali ke awal":"Tulis ucapan pertama"}</Link></p>}
-    {pages > 1 && <nav className="pagination" aria-label="Halaman ucapan">
-      {page > 1 && <Link className="secondary-link" href={page===2?"/wishes":"/wishes?page="+(page-1)}>Sebelumnya</Link>}
-      <span>Halaman {page} dari {pages}</span>
-      {page < pages && <Link className="secondary-link" href={"/wishes?page="+(page+1)}>Berikutnya</Link>}
-    </nav>}
+    {wishes.length ? (
+      <WishFeed initialItems={wishes} total={total} initialPage={page} pageSize={WISH_PAGE_SIZE} syncUrl />
+    ) : (
+      <p className="empty-state">{total ? "Tidak ada ucapan pada halaman ini." : "Belum ada ucapan tersimpan."} <Link className="nav-link" href={total?"/wishes":"/wish/create"}>{total?"Kembali ke awal":"Tulis ucapan pertama"}</Link></p>
+    )}
   </>;
 }
 

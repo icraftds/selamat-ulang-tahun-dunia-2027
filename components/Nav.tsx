@@ -3,6 +3,7 @@ import { RouteLink as Link } from "@/components/RouteLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { DateLabel } from "./DateLabel";
+import { HardokiIcon } from "./HardokiIcon";
 
 export function Nav({initial}: {initial:string}) {
   const path = usePathname();
@@ -46,7 +47,13 @@ export function Nav({initial}: {initial:string}) {
   const atTop = path === "/" && !scrolled;
   const closeMenu = () => setMenuOpen(false);
   return <header ref={header} className={atTop ? "site-header site-header--at-top" : "site-header"}>
-    <Link className="mark" href="/" onClick={closeMenu}><span aria-hidden="true">✧</span> Harapan &amp; Doa Kita</Link>
+    <Link className="mark" href="/" onClick={closeMenu}>
+      <HardokiIcon size={34} />
+      <span className="mark-text">
+        <strong className="mark-title">Hardoki</strong>
+        <small className="mark-sub">Harapan &amp; Doa Kita</small>
+      </span>
+    </Link>
     <nav id="main-navigation" className={"page-nav"+(menuOpen?" page-nav--open":"")} aria-label="Navigasi utama">
       <Link className="nav-pill" aria-current={path === "/" ? "page" : undefined} href="/" onClick={closeMenu}>Beranda</Link>
       <Link className="nav-pill" aria-current={path === "/wish/create" ? "page" : undefined} href="/wish/create" onClick={closeMenu}>Tulis harapan</Link>

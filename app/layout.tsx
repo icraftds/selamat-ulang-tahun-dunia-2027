@@ -8,7 +8,7 @@ import { Fireworks } from "@/components/Fireworks";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {default:"Selamat ulang tahun, Dunia!",template:"%s · Harapan & Doa Kita"},
+  title: {default:"Selamat ulang tahun, Dunia!",template:"%s · Hardoki — Harapan & Doa Kita"},
   description:"Simpan cerita dan harapan tahun baru. Nyalakan langit, kirim ucapan, dan baca kembali di kemudian hari.",
 };
 
