@@ -24,16 +24,32 @@ export function WishFeed({
   const [total, setTotal] = useState<number>(initialTotal);
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
   const [loadedPage, setLoadedPage] = useState<number>(initialPage);
+  const [searchInput, setSearchInput] = useState("");
+  const [activeQuery, setActiveQuery] = useState("");
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSwitchingPage, setIsSwitchingPage] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
   const sentinelRef = useRef<HTMLDivElement>(null);
+  const abortRef = useRef<AbortController | null>(null);
+  const didMountSearch = useRef(false);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   const hasMore = loadedPage < totalPages;
 
   const fetchPage = useCallback(
-    async (targetPage: number, mode: "append" | "replace") => {
+    async (
+      targetPage: number,
+      mode: "append" | "replace",
+      queryOverride?: string,
+    ) => {
+      const q = (queryOverride !== undefined ? queryOverride : activeQuery).trim();
+
+      if (mode === "replace") {
+        abortRef.current?.abort();
+      }
+      const controller = new AbortController();
+      abortRef.current = controller;
+
       if (mode === "append") {
         setIsLoadingMore(true);
       } else {
@@ -42,10 +58,16 @@ export function WishFeed({
       setErrorMsg("");
 
       try {
-        const res = await fetch(
-          `/api/wishes?page=${targetPage}&limit=${pageSize}`,
-          { headers: { Accept: "application/json" } },
-        );
+        const params = new URLSearchParams({
+          page: String(targetPage),
+          limit: String(pageSize),
+        });
+        if (q) params.set("q", q);
+
+        const res = await fetch(`/api/wishes?${params.toString()}`, {
+          headers: { Accept: "application/json" },
+          signal: controller.signal,
+        });
         if (!res.ok) throw new Error("Gagal memuat ucapan.");
         const data = (await res.json()) as {
           items: WishCardData[];
@@ -68,21 +90,47 @@ export function WishFeed({
           setItems(data.items);
           setCurrentPage(data.page);
           setLoadedPage(data.page);
-          if (syncUrl && typeof window !== "undefined") {
+          if (syncUrl && !q && typeof window !== "undefined") {
             const nextUrl =
               data.page <= 1 ? "/wishes" : `/wishes?page=${data.page}`;
             window.history.replaceState(null, "", nextUrl);
           }
         }
-      } catch {
+      } catch (err) {
+        if ((err as Error)?.name === "AbortError") return;
         setErrorMsg("Sebagian ucapan belum dapat dimuat. Coba lagi.");
       } finally {
-        setIsLoadingMore(false);
-        setIsSwitchingPage(false);
+        if (!controller.signal.aborted) {
+          setIsLoadingMore(false);
+          setIsSwitchingPage(false);
+        }
       }
     },
-    [pageSize, syncUrl],
+    [activeQuery, pageSize, syncUrl],
   );
+
+  // Debounced live search (300ms)
+  useEffect(() => {
+    if (!didMountSearch.current) {
+      didMountSearch.current = true;
+      return;
+    }
+    const trimmed = searchInput.trim();
+    const timer = setTimeout(() => {
+      setActiveQuery(trimmed);
+      if (trimmed === "" && initialPage === 1) {
+        setItems(initialItems);
+        setTotal(initialTotal);
+        setCurrentPage(1);
+        setLoadedPage(1);
+        setErrorMsg("");
+        return;
+      }
+      void fetchPage(1, "replace", trimmed);
+    }, 300);
+
+    return () => clearTimeout(timer);
+  }, [fetchPage, initialItems, initialPage, initialTotal, searchInput]);
 
   // Lazy load next batch automatically when scrolling near bottom
   useEffect(() => {
@@ -118,10 +166,69 @@ export function WishFeed({
 
   return (
     <div className="wish-feed">
+      {/* Ideal Search Bar */}
+      <form
+        className="wish-search-bar"
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault();
+          const trimmed = searchInput.trim();
+          setActiveQuery(trimmed);
+          void fetchPage(1, "replace", trimmed);
+        }}
+      >
+        <span className="wish-search-icon" aria-hidden="true">
+          ⌕
+        </span>
+        <input
+          type="search"
+          value={searchInput}
+          onChange={(e) => setSearchInput(e.target.value)}
+          placeholder="Cari nama pengirim, penerima, atau isi ucapanmu…"
+          aria-label="Cari ucapan harapan"
+          className="wish-search-input"
+        />
+        {searchInput && (
+          <button
+            type="button"
+            className="wish-search-clear"
+            aria-label="Hapus pencarian"
+            onClick={() => setSearchInput("")}
+          >
+            ×
+          </button>
+        )}
+      </form>
+
+      {activeQuery && !isSwitchingPage && (
+        <p className="wish-search-status">
+          {total > 0 ? (
+            <>
+              Ditemukan <strong>{total}</strong> harapan untuk &ldquo;{activeQuery}&rdquo;
+            </>
+          ) : (
+            <>
+              Belum ketemu harapan untuk &ldquo;{activeQuery}&rdquo; — coba nama panggilan atau kata lain.
+            </>
+          )}
+        </p>
+      )}
+
       {isSwitchingPage ? (
         <CardsSkeleton count={Math.min(pageSize, 6)} />
-      ) : (
+      ) : items.length > 0 ? (
         <WishCards items={items} />
+      ) : (
+        <div className="empty-state">
+          Tidak ada ucapan yang cocok dengan pencarianmu.{" "}
+          <button
+            type="button"
+            className="wish-reset-link"
+            onClick={() => setSearchInput("")}
+          >
+            Tampilkan semua ucapan
+          </button>
+        </div>
       )}
 
       {isLoadingMore && (
@@ -132,10 +239,11 @@ export function WishFeed({
 
       {errorMsg && <p className="wish-feed-error">{errorMsg}</p>}
 
-      {/* Invisible IntersectionObserver sentinel for scroll lazy-loading */}
-      {hasMore && <div ref={sentinelRef} className="wish-feed-sentinel" aria-hidden="true" />}
+      {hasMore && (
+        <div ref={sentinelRef} className="wish-feed-sentinel" aria-hidden="true" />
+      )}
 
-      {totalPages > 1 && (
+      {totalPages > 1 && items.length > 0 && (
         <nav className="wish-pagination" aria-label="Navigasi halaman ucapan">
           <div className="wish-pagination-meta">
             Menampilkan <strong>{items.length}</strong> dari{" "}

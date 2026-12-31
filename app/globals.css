@@ -358,3 +358,89 @@ button:disabled { cursor:wait; opacity:.65; transform:none; }
     height: 24px;
   }
 }
+
+/* Ideal Search Bar in WishFeed */
+.wish-search-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  max-width: 520px;
+}
+.wish-search-icon {
+  position: absolute;
+  left: 16px;
+  font-size: 19px;
+  color: #f8d49f;
+  pointer-events: none;
+  line-height: 1;
+}
+.wish-search-input {
+  width: 100%;
+  padding: 13px 42px 13px 44px;
+  border-radius: 999px;
+  border: 1px solid #e6bb8a42;
+  background: linear-gradient(145deg, #221938e6, #120e24e6);
+  color: #fff8ea;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s ease, box-shadow .2s ease;
+}
+.wish-search-input::placeholder {
+  color: #b4a2c8;
+}
+.wish-search-input:focus {
+  border-color: #f8d49f;
+  box-shadow: 0 0 0 3px rgba(248, 212, 159, 0.16);
+}
+.wish-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.wish-search-clear {
+  position: absolute;
+  right: 8px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 999px;
+  border: 1px solid #c6a1dd35;
+  background: #2b2144;
+  color: #f8d49f;
+  font-size: 17px;
+  line-height: 1;
+  justify-content: center;
+  box-shadow: none;
+  transform: none;
+}
+.wish-search-clear:hover {
+  background: #3a2d5c;
+  transform: none;
+  box-shadow: none;
+}
+.wish-search-status {
+  margin: -8px 0 0;
+  font-size: 13px;
+  color: #d0bfdf;
+}
+.wish-search-status strong {
+  color: #f8d49f;
+}
+.wish-reset-link {
+  display: inline;
+  padding: 0;
+  border: 0;
+  border-bottom: 1px solid #f8d49f80;
+  border-radius: 0;
+  background: transparent;
+  color: #f8d49f;
+  font-size: inherit;
+  font-weight: 600;
+  box-shadow: none;
+  transform: none;
+}
+.wish-reset-link:hover {
+  color: #fff8ea;
+  transform: none;
+  box-shadow: none;
+}

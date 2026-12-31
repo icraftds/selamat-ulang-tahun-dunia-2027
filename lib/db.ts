@@ -1,7 +1,7 @@
 import "server-only";
 import { neon } from "@neondatabase/serverless";
 import { drizzle } from "drizzle-orm/neon-http";
-import { count, eq, ne, sql } from "drizzle-orm";
+import { count, eq, ilike, ne, or, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { wishes } from "./schema";
 import type { WishCardData, WishDetailData } from "./inspirations";
@@ -67,6 +67,53 @@ export async function listWishes(limit = WISH_PAGE_SIZE, offset = 0, excludeId?:
 export async function countWishes() {
   if (!databaseConfigured()) return 0;
   return cachedCount();
+}
+
+function escapeLike(input: string) {
+  return input.replace(/[%_\\]/g, "\\$&");
+}
+
+export async function searchWishes(query: string, limit = WISH_PAGE_SIZE, offset = 0): Promise<WishCardData[]> {
+  const clean = query.trim().slice(0, 100);
+  if (!databaseConfigured() || !clean) return [];
+  const pattern = `%${escapeLike(clean)}%`;
+  const rows = await db()
+    .select({
+      id: wishes.id,
+      from: wishes.from,
+      to: wishes.to,
+      message: sql<string>`left(${wishes.message}, 500)`,
+      createdAt: wishes.createdAt,
+    })
+    .from(wishes)
+    .where(
+      or(
+        ilike(wishes.from, pattern),
+        ilike(wishes.to, pattern),
+        ilike(wishes.message, pattern),
+      ),
+    )
+    .orderBy(sql`${wishes.createdAt} DESC NULLS LAST`, sql`${wishes.id} DESC NULLS LAST`)
+    .limit(limit)
+    .offset(offset);
+  return rows.map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }));
+}
+
+export async function countSearchWishes(query: string): Promise<number> {
+  const clean = query.trim().slice(0, 100);
+  if (!databaseConfigured() || !clean) return 0;
+  const pattern = `%${escapeLike(clean)}%`;
+  const [row] = await db()
+    .select({ total: count() })
+    .from(wishes)
+    .where(
+      or(
+        ilike(wishes.from, pattern),
+        ilike(wishes.to, pattern),
+        ilike(wishes.message, pattern),
+      ),
+    );
+  return row?.total ?? 0;
 }
 
 export async function findWish(id: string) {
