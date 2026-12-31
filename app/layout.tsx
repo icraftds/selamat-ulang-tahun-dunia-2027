@@ -20,7 +20,21 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
     <div className="page">
       <Nav initial={initial} />
       <main>{children}</main>
-      <footer><span>Bab baru, harapan baru.</span><span className="footer-line" /><span>Ditulis untuk masa depan ✧</span></footer>
+      <footer>
+        <span>Bab baru, harapan baru.</span>
+        <span className="footer-line" />
+        <a
+          className="footer-brand"
+          href="https://icraftds.id"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Kunjungi icraftds.id"
+        >
+          <img src="/images/icraft-logo.png" alt="iCraft" width={78} height={26} />
+        </a>
+        <span className="footer-line" />
+        <span>Ditulis untuk masa depan ✧</span>
+      </footer>
     </div>
     <Music available={existsSync(join(process.cwd(),"public/audio/new-year.wav"))} />
   </body></html>;
