@@ -35,16 +35,39 @@ export function Music({ src }: { src: string | null }) {
     const player = audio.current;
     if (!player || !available) return;
     player.volume = 0.35;
-    const start = (event: globalThis.PointerEvent) => {
-      if ((event.target as HTMLElement)?.closest(".music-float")) return;
-      document.removeEventListener("pointerdown", start);
+
+    const removeGestureListeners = () => {
+      document.removeEventListener("pointerdown", startOnGesture);
+      document.removeEventListener("touchstart", startOnGesture);
+      document.removeEventListener("keydown", startOnGesture);
+    };
+
+    const startOnGesture = (event: Event) => {
+      if ((event.target as HTMLElement)?.closest?.(".music-float")) return;
+      removeGestureListeners();
       if (autoplayArmed.current && player.paused) {
         autoplayArmed.current = false;
         void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
       }
     };
-    document.addEventListener("pointerdown", start);
-    return () => document.removeEventListener("pointerdown", start);
+
+    // Coba langsung nyalakan otomatis saat halaman dibuka
+    if (autoplayArmed.current && player.paused) {
+      void player
+        .play()
+        .then(() => {
+          autoplayArmed.current = false;
+          setPlaying(true);
+        })
+        .catch(() => {
+          // Jika browser memblokir autoplay sebelum interaksi, otomatis nyala di sentuhan pertama
+          document.addEventListener("pointerdown", startOnGesture, { passive: true });
+          document.addEventListener("touchstart", startOnGesture, { passive: true });
+          document.addEventListener("keydown", startOnGesture);
+        });
+    }
+
+    return removeGestureListeners;
   }, [available]);
 
   useEffect(() => {
@@ -173,6 +196,7 @@ export function Music({ src }: { src: string | null }) {
         <audio
           ref={audio}
           src={src}
+          autoPlay
           loop
           preload="auto"
           playsInline
