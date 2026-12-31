@@ -14,6 +14,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
   const initial = new Date().toISOString();
+  const audioCandidates = ["/audio/new-year.mp3", "/audio/new-year.m4a", "/audio/new-year.wav"];
+  const audioSrc = audioCandidates.find((src) => existsSync(join(process.cwd(), "public", src.slice(1)))) ?? null;
   return <html lang="id"><body>
     <LegacyStorageCleanup />
     <Fireworks />
@@ -36,6 +38,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
         <span>Ditulis untuk masa depan ✧</span>
       </footer>
     </div>
-    <Music available={existsSync(join(process.cwd(),"public/audio/new-year.wav"))} />
+    <Music src={audioSrc} />
   </body></html>;
 }

@@ -12,7 +12,8 @@ function clampPosition(position: Position, panel: HTMLElement): Position {
   };
 }
 
-export function Music({available}: {available:boolean}) {
+export function Music({src}: {src: string | null}) {
+  const available = Boolean(src);
   const audio = useRef<HTMLAudioElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{pointerId:number; x:number; y:number; startX:number; startY:number; moved:boolean}|null>(null);
@@ -107,7 +108,7 @@ export function Music({available}: {available:boolean}) {
   }
 
   return <div ref={panel} className={"music-float"+(dragging?" music-float--dragging":"")} style={position?{left:position.left,top:position.top,right:"auto",bottom:"auto"}:undefined}>
-    {available && <audio ref={audio} src="/audio/new-year.wav" loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setUnavailable(true)} />}
+    {available && src && <audio ref={audio} src={src} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setUnavailable(true)} />}
     <button className={"music-toggle"+(playing?" music-toggle--playing":"")} type="button" aria-pressed={playing} aria-disabled={unavailable || !available} aria-label={unavailable || !available ? "Musik belum tersedia; dapat digeser" : playing ? "Matikan musik; dapat digeser" : "Nyalakan musik; dapat digeser"} onClick={handleClick} title={unavailable || !available ? "Musik belum tersedia" : playing ? "Matikan musik" : "Nyalakan musik"} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={moveWithKeyboard}>
       <span className="music-note" aria-hidden="true">♫</span>
     </button>
