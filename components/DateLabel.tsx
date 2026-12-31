@@ -10,5 +10,15 @@ export function DateLabel({initial, yearOnly = false}: {initial: string; yearOnl
     return () => clearInterval(timer);
   }, []);
   const date = new Date(now);
-  return <span suppressHydrationWarning>{yearOnly ? date.getFullYear() : new Intl.DateTimeFormat("id-ID", {day:"2-digit",month:"long",year:"numeric"}).format(date).toUpperCase()}</span>;
+  const formatted = yearOnly
+    ? new Intl.DateTimeFormat("id-ID", { year: "numeric", timeZone: "Asia/Jakarta" }).format(date)
+    : new Intl.DateTimeFormat("id-ID", {
+        day: "2-digit",
+        month: "long",
+        year: "numeric",
+        timeZone: "Asia/Jakarta",
+      })
+        .format(date)
+        .toUpperCase();
+  return <span suppressHydrationWarning>{formatted}</span>;
 }
