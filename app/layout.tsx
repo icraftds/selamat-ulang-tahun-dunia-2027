@@ -8,8 +8,19 @@ import { Fireworks } from "@/components/Fireworks";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: {default:"Selamat ulang tahun, Dunia!",template:"%s · Hardoki — Harapan & Doa Kita"},
-  description:"Simpan cerita dan harapan tahun baru. Nyalakan langit, kirim ucapan, dan baca kembali di kemudian hari.",
+  title: {default:"Hardoki — Harapan & Doa Kita",template:"%s · Hardoki — Harapan & Doa Kita"},
+  description:"Simpan cerita, harapan, dan doa untuk bab baru. Nyalakan langit, kirim ucapan, dan baca kembali di kemudian hari.",
+  openGraph: {
+    title: "Hardoki — Harapan & Doa Kita",
+    description: "Simpan cerita, harapan, dan doa untuk bab baru. Nyalakan langit malam dan baca kembali di kemudian hari.",
+    type: "website",
+    locale: "id_ID",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Hardoki — Harapan & Doa Kita",
+    description: "Simpan cerita, harapan, dan doa untuk bab baru.",
+  },
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {

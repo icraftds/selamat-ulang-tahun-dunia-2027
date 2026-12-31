@@ -24,14 +24,21 @@ export async function GET(request: NextRequest) {
     ]);
     const totalPages = Math.max(1, Math.ceil(total / limit));
 
-    return NextResponse.json({
-      items,
-      total,
-      page,
-      limit,
-      totalPages,
-      hasMore: page < totalPages,
-    });
+    return NextResponse.json(
+      {
+        items,
+        total,
+        page,
+        limit,
+        totalPages,
+        hasMore: page < totalPages,
+      },
+      {
+        headers: {
+          "Cache-Control": "public, s-maxage=30, stale-while-revalidate=60",
+        },
+      },
+    );
   } catch {
     return NextResponse.json(
       { error: "Gagal memuat daftar harapan." },

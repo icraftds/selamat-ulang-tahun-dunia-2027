@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { RouteLink as Link } from "@/components/RouteLink";
 import { notFound } from "next/navigation";
@@ -12,6 +13,28 @@ import { AfterSave } from "@/components/AfterSave";
 export const dynamic = "force-dynamic";
 
 type Props = {params:Promise<{id:string}>;searchParams:Promise<{saved?:string}>};
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  const wish = inspirations.find((item) => item.id === id) ?? (await findWish(id));
+  if (!wish) return { title: "Ucapan belum ditemukan" };
+  const excerpt = wish.message.slice(0, 140).replace(/\s+/g, " ").trim();
+  const title = `Untuk ${wish.to} dari ${wish.from}`;
+  return {
+    title,
+    description: excerpt,
+    openGraph: {
+      title: `${title} · Hardoki`,
+      description: excerpt,
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} · Hardoki`,
+      description: excerpt,
+    },
+  };
+}
 
 async function RelatedWishes({id}: {id:string}) {
   try {
