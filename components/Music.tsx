@@ -17,6 +17,7 @@ export function Music({available}: {available:boolean}) {
   const panel = useRef<HTMLDivElement>(null);
   const drag = useRef<{pointerId:number; x:number; y:number; startX:number; startY:number; moved:boolean}|null>(null);
   const suppressClick = useRef(false);
+  const autoplayArmed = useRef(true);
   const [playing, setPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
   const [position, setPosition] = useState<Position|null>(null);
@@ -29,9 +30,10 @@ export function Music({available}: {available:boolean}) {
     const start = (event: globalThis.PointerEvent) => {
       if ((event.target as HTMLElement)?.closest(".music-float")) return;
       document.removeEventListener("pointerdown", start);
-      let enabled = true;
-      try { enabled = localStorage.getItem("new-year-music") !== "off"; } catch {}
-      if (enabled) void player.play().catch(() => setPlaying(false));
+      if (autoplayArmed.current) {
+        autoplayArmed.current = false;
+        void player.play().catch(() => setPlaying(false));
+      }
     };
     document.addEventListener("pointerdown", start);
     return () => document.removeEventListener("pointerdown", start);
@@ -86,14 +88,13 @@ export function Music({available}: {available:boolean}) {
   async function toggle() {
     const player = audio.current;
     if (!player) return;
+    autoplayArmed.current = false;
     if (!player.paused) {
       player.pause();
-      try { localStorage.setItem("new-year-music","off"); } catch {}
       return;
     }
     try {
       await player.play();
-      try { localStorage.setItem("new-year-music","on"); } catch {}
     } catch { setPlaying(false); }
   }
 

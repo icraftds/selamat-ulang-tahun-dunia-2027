@@ -3,6 +3,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Nav } from "@/components/Nav";
 import { Music } from "@/components/Music";
+import { LegacyStorageCleanup } from "@/components/LegacyStorageCleanup";
 import { Fireworks } from "@/components/Fireworks";
 import "./globals.css";
 
@@ -14,6 +15,7 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
   const initial = new Date().toISOString();
   return <html lang="id"><body>
+    <LegacyStorageCleanup />
     <Fireworks />
     <div className="page">
       <Nav initial={initial} />

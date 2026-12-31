@@ -1,6 +1,6 @@
 # Harapan & Doa Kita
 
-Aplikasi Next.js App Router dengan Neon PostgreSQL, Drizzle ORM, dan Vercel Functions. Tampilan lama ada di `dist/index.html` sebagai referensi lokal, sedangkan versi Next.js menggunakan database bersama.
+Aplikasi Next.js App Router dengan Neon PostgreSQL, Drizzle ORM, dan Vercel Functions. Versi Next.js menggunakan database bersama.
 
 ## Menjalankan lokal
 
@@ -19,4 +19,4 @@ Kontrol musik memutar file `public/audio/new-year.wav` secara loop sesudah inter
 
 ## Penyimpanan
 
-Ucapan disimpan di Neon dan bisa dibuka dari perangkat lain melalui URL detail. Ucapan lama yang dibuat versi HTML masih tersimpan dalam localStorage browser tersebut.
+Ucapan disimpan di Neon dan bisa dibuka dari perangkat lain melalui URL detail.
