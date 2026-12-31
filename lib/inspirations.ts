@@ -1,6 +1,6 @@
 import type { Wish } from "./schema";
 
-export type WishDetailData = Omit<Wish, "createdAt"> & { createdAt: string | null };
+export type WishDetailData = Omit<Wish, "createdAt" | "contact"> & { createdAt: string | null };
 export type WishCardData = Omit<WishDetailData, "goals">;
 
 export const inspirations: WishDetailData[] = [

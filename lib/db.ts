@@ -52,8 +52,19 @@ const cachedCount = unstable_cache(
 
 const cachedDetail = unstable_cache(
   async (id: string): Promise<WishDetailData | null> => {
-    const [wish] = await db().select().from(wishes).where(eq(wishes.id,id)).limit(1);
-    return wish ? {...wish, createdAt: wish.createdAt.toISOString()} : null;
+    const [wish] = await db()
+      .select({
+        id: wishes.id,
+        from: wishes.from,
+        to: wishes.to,
+        message: wishes.message,
+        goals: wishes.goals,
+        createdAt: wishes.createdAt,
+      })
+      .from(wishes)
+      .where(eq(wishes.id, id))
+      .limit(1);
+    return wish ? { ...wish, createdAt: wish.createdAt.toISOString() } : null;
   },
   ["wish-detail-v2"],
   { revalidate: 300 },
@@ -121,7 +132,9 @@ export async function findWish(id: string) {
   return cachedDetail(id);
 }
 
-export async function createWish(input: Pick<typeof wishes.$inferInsert, "from" | "to" | "message" | "goals">) {
+export async function createWish(
+  input: Pick<typeof wishes.$inferInsert, "from" | "to" | "message" | "goals" | "contact">,
+) {
   const [wish] = await db().insert(wishes).values(input).returning({ id: wishes.id });
   return wish.id;
 }

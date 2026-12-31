@@ -7,6 +7,7 @@ export function WishForm() {
   const [from,setFrom] = useState("");
   const [to,setTo] = useState("");
   const [message,setMessage] = useState("");
+  const [contact,setContact] = useState("");
   const [goals,setGoals] = useState([{id:0,value:""}]);
   const [nextId,setNextId] = useState(1);
   return <form id="wish-form" action={action}>
@@ -26,6 +27,21 @@ export function WishForm() {
       </div>)}</div>
       <button id="add-goal" className="subtle-button" type="button" disabled={goals.length>=20} onClick={()=>{setGoals(current=>[...current,{id:nextId,value:""}]);setNextId(nextId+1);}}>+ Tambah harapan</button>
     </fieldset>
+    <div className="field">
+      <label htmlFor="wish-contact">Email atau WhatsApp (opsional)</label>
+      <input
+        id="wish-contact"
+        name="contact"
+        type="text"
+        value={contact}
+        onChange={event => setContact(event.target.value)}
+        maxLength={120}
+        placeholder="contoh@email.com atau 0812-xxxx-xxxx"
+      />
+      <p className="hint" style={{ margin: 0, lineHeight: 1.55 }}>
+        Biar suatu hari nanti, di tengah lelahnya perjuangan dan panjangnya perjalananmu, kami bisa pelan-pelan mengingatkan kembali doa dan harapan indah yang pernah kamu titipkan di sini. Tenang, kontakmu dijaga pribadi dan tidak ditampilkan ke publik.
+      </p>
+    </div>
     <button type="submit" disabled={pending}><span aria-hidden="true">✧</span>{pending?"Menyimpan ucapan…":"Simpan ucapan"}</button>
     {state.error && <p id="wish-status" role="alert">{state.error}</p>}
   </form>;

@@ -22,6 +22,7 @@ export async function saveWish(_state: FormState, form: FormData): Promise<FormS
   const from = String(form.get("from") ?? "").trim();
   const to = String(form.get("to") ?? "").trim();
   const message = String(form.get("message") ?? "").trim();
+  const contactRaw = String(form.get("contact") ?? "").trim();
   const goals = form
     .getAll("goal")
     .map((value) => String(value).trim())
@@ -35,12 +36,26 @@ export async function saveWish(_state: FormState, form: FormData): Promise<FormS
     from.length > 80 ||
     to.length > 80 ||
     message.length > 2500 ||
+    contactRaw.length > 120 ||
     goals.length > 20 ||
     goals.some((goal) => goal.length > 300)
   ) {
     return {
       error: "Periksa panjang nama (maks 80), pesan (maks 2.500 karakter), dan daftar harapanmu.",
     };
+  }
+
+  let contact: string | null = null;
+  if (contactRaw !== "") {
+    const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(contactRaw);
+    const digitsOnly = contactRaw.replace(/[\s\-()+.]/g, "");
+    const isPhone = /^\d{8,16}$/.test(digitsOnly);
+    if (!isEmail && !isPhone) {
+      return {
+        error: "Masukkan format Email atau nomor WhatsApp yang valid, atau kosongkan saja jika tidak ingin diisi.",
+      };
+    }
+    contact = contactRaw;
   }
 
   const combinedText = `${from} ${to} ${message} ${goals.join(" ")}`;
@@ -67,7 +82,7 @@ export async function saveWish(_state: FormState, form: FormData): Promise<FormS
 
   let id: string;
   try {
-    id = await createWish({ from, to, message, goals });
+    id = await createWish({ from, to, message, goals, contact });
   } catch {
     return { error: "Ucapan belum tersimpan. Coba lagi sebentar." };
   }
