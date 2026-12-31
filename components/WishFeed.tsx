@@ -146,10 +146,12 @@ export function WishFeed({
             <button
               type="button"
               className="page-btn"
+              aria-label="Halaman sebelumnya"
               disabled={currentPage <= 1 || isSwitchingPage}
               onClick={() => void fetchPage(currentPage - 1, "replace")}
             >
-              ‹ Sebelumnya
+              <span aria-hidden="true">‹</span>
+              <span className="page-btn-label">Sebelumnya</span>
             </button>
 
             <div className="page-numbers">
@@ -180,10 +182,12 @@ export function WishFeed({
             <button
               type="button"
               className="page-btn"
+              aria-label="Halaman berikutnya"
               disabled={loadedPage >= totalPages || isSwitchingPage}
               onClick={() => void fetchPage(loadedPage + 1, "replace")}
             >
-              Berikutnya ›
+              <span className="page-btn-label">Berikutnya</span>
+              <span aria-hidden="true">›</span>
             </button>
           </div>
         </nav>
