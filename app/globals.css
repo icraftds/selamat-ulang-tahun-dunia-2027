@@ -281,22 +281,21 @@ button:disabled { cursor:wait; opacity:.65; transform:none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 5px 12px;
+  padding: 10px 24px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(248, 212, 159, 0.2);
-  transition: transform .2s ease, background .2s ease, border-color .2s ease;
+  background: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
 .footer-brand img {
   display: block;
-  height: 20px;
+  height: 30px;
   width: auto;
-  filter: brightness(1.12);
 }
 .footer-brand:hover {
-  transform: translateY(-2px);
-  background: rgba(255, 255, 255, 0.12);
-  border-color: rgba(248, 212, 159, 0.5);
+  transform: translateY(-2px) scale(1.03);
+  box-shadow: 0 12px 30px rgba(248, 212, 159, 0.28);
 }
 .footer-brand:focus-visible {
   outline: 2px solid #f8d49f;

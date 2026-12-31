@@ -30,7 +30,7 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
           rel="noopener noreferrer"
           aria-label="Kunjungi icraftds.id"
         >
-          <img src="/images/icraft-logo.png" alt="iCraft" width={78} height={26} />
+          <img src="/images/icraft-logo.png" alt="iCraft" width={110} height={36} />
         </a>
         <span className="footer-line" />
         <span>Ditulis untuk masa depan ✧</span>
