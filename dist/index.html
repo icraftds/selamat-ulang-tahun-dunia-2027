@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08071c">
+<meta name="description" content="Selamat ulang tahun, Dunia! Nyalakan langit dan sambut tahun baru 2027.">
+<title>Selamat Ulang Tahun, Dunia! ✨ 2027</title>
+<style>
+* { box-sizing: border-box; }
+:root { color-scheme: dark; font-family: "Avenir Next", Avenir, system-ui, sans-serif; color: #fff8ea; }
+body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 50% 110%, #362651 0%, transparent 58%), radial-gradient(ellipse at 10% 42%, #201534 0%, transparent 45%), #08071c; overflow-x: hidden; }
+canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+#sky { z-index: 0; }
+#fireworks { z-index: 2; }
+.page { position: relative; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; z-index: 1; padding: 30px clamp(22px, 5vw, 80px) 27px; }
+header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.mark { display: flex; align-items: center; gap: 10px; color: #f0cc95; font-size: 13px; font-weight: 650; letter-spacing: .2em; text-transform: uppercase; }
+.mark span { font-size: 25px; line-height: 1; }
+.date { color: #d7c5e5; font-size: 13px; letter-spacing: .15em; }
+main { text-align: center; padding: 0 0 64px; }
+.hero { min-height: calc(100svh - 95px); display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 38px 0 48px; }
+html { scroll-behavior: smooth; }
+.wish-link { color: #f8d49f; text-decoration-color: #f8d49f80; text-underline-offset: 5px; font-size: 14px; margin: 5px 0; }
+.wish-link:hover { color: #fff3d9; }
+.wishes { position: relative; max-width: 610px; margin: 0 auto; padding: clamp(24px, 5vw, 46px); text-align: left; border: 1px solid #e6bb8a38; border-radius: 28px; background: linear-gradient(145deg, #302341e8, #151127e8); box-shadow: 0 16px 70px #0004; scroll-margin-top: 24px; }
+.wishes h2 { font: 400 clamp(28px, 5vw, 40px)/1.15 Georgia, serif; color: #f8d49f; letter-spacing: -.035em; margin: 0 0 12px; }
+.wishes-intro { margin: 0 0 28px; color: #d0bfdf; line-height: 1.6; font-size: 16px; }
+#wish-form { display: grid; gap: 17px; }
+.form-names { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.message-label { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+#message-length { color: #b8a5cc; font-size: 12px; font-variant-numeric: tabular-nums; }
+@media (max-width: 480px) { .form-names { grid-template-columns: 1fr; } }
+.field { display: grid; gap: 8px; }
+.field label { font-size: 14px; color: #f1e5f6; font-weight: 600; }
+.field input, .field textarea { width: 100%; padding: 13px 15px; border: 1px solid #c6a1dd45; border-radius: 12px; background: #0c091d80; color: #fff8ea; font: inherit; }
+.field input::placeholder, .field textarea::placeholder { color: #a99abb; }
+.field input:focus, .field textarea:focus { outline: 2px solid #f8d49f; outline-offset: 2px; }
+.field textarea { resize: vertical; min-height: 112px; line-height: 1.5; }
+#wish-form button { justify-content: center; width: 100%; }
+#wish-status { margin: 0; font-size: 14px; color: #f8d49f; line-height: 1.5; }
+#wish-status:empty { display: none; }
+.wish-wall { max-width: 1120px; margin: 76px auto 0; text-align: left; scroll-margin-top: 24px; }
+.wall-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+.wall-heading h2 { font: 400 clamp(30px, 5vw, 48px)/1.1 Georgia, serif; letter-spacing: -.04em; color: #f8d49f; margin: 0 0 8px; }
+.wall-heading p { color: #d0bfdf; line-height: 1.5; margin: 0; }
+#wish-total { color: #f8d49f; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
+#wish-list { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wish-entry { --accent: #f8d49f; position: relative; min-height: 255px; display: flex; flex-direction: column; background: linear-gradient(150deg, #35263f, #17132a); padding: 23px; border: 1px solid #cfacdc35; border-radius: 18px; overflow: hidden; overflow-wrap: anywhere; box-shadow: 0 12px 30px #0002; transition: transform .2s, border-color .2s; }
+.wish-entry:nth-child(3n + 2) { --accent: #e2b2ef; background: linear-gradient(150deg, #39264a, #17132a); }
+.wish-entry:nth-child(3n + 3) { --accent: #a5e1dc; background: linear-gradient(150deg, #233a44, #17132a); }
+.wish-entry:hover { transform: translateY(-3px); border-color: var(--accent); }
+.wish-recipient { display: grid; gap: 4px; padding-right: 36px; margin-bottom: 18px; position: relative; }
+.wish-recipient::after { content: "✧"; color: var(--accent); font-size: 30px; line-height: 1; position: absolute; top: 0; right: 0; }
+.wish-label { font-size: 11px; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; color: #c8b5d8; }
+.wish-recipient strong { color: var(--accent); font: 400 25px/1.18 Georgia, serif; }
+.wish-entry p { margin: 0 0 22px; color: #eee4f1; white-space: pre-wrap; line-height: 1.65; flex: 1; }
+.wish-sender { display: flex; flex-direction: column; gap: 4px; padding-top: 13px; border-top: 1px solid #e6d3eb25; }
+.wish-sender strong { color: var(--accent); font-size: 15px; font-weight: 650; }
+.wish-entry .example-label { align-self: flex-start; margin-top: 12px; color: #d5bedb; font-size: 12px; letter-spacing: .05em; }
+@media (max-width: 850px) { #wish-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .wish-wall { margin-top: 45px; } #wish-list { grid-template-columns: 1fr; } .wall-heading { align-items: flex-start; flex-direction: column; gap: 9px; } .wish-entry { min-height: 240px; } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+.eyebrow { color: #e9bc84; font-size: 12px; font-weight: 600; letter-spacing: .28em; display: flex; align-items: center; gap: 13px; text-transform: uppercase; }
+.eyebrow::before, .eyebrow::after { content: ''; width: 30px; height: 1px; background: linear-gradient(90deg, transparent, #b18f66); }
+.eyebrow::after { transform: rotate(180deg); }
+.year { font: 400 clamp(116px, 24vw, 295px)/.88 Georgia, "Times New Roman", serif; letter-spacing: -.075em; margin: 22px .08em 0 0; color: #fbd7a4; background: linear-gradient(175deg, #fff6d8 12%, #f0c288 45%, #a36b49 100%); background-clip: text; -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 0 28px #f7a95b35); }
+h1 { font: 400 clamp(32px, 5.6vw, 68px)/1.09 Georgia, "Times New Roman", serif; letter-spacing: -.045em; margin: 24px 0 15px; text-shadow: 0 3px 35px #08071c; }
+h1 em { color: #fbd3a0; font-weight: 400; }
+.message { color: #d0bfdf; font-size: clamp(16px, 2vw, 18px); line-height: 1.7; max-width: 540px; margin: 0 auto; text-wrap: balance; }
+.action { position: relative; z-index: 3; display: flex; align-items: center; flex-direction: column; gap: 12px; margin-top: 30px; }
+button { font: inherit; cursor: pointer; border: 1px solid #ffe3b5; border-radius: 40px; background: linear-gradient(110deg, #f8d49f, #f3b879); color: #291924; padding: 15px 26px; display: flex; gap: 10px; align-items: center; font-weight: 700; box-shadow: 0 5px 30px #f4ae6840; transition: transform .2s, box-shadow .2s; }
+button:hover { transform: translateY(-3px); box-shadow: 0 7px 35px #f4ae6870; }
+button:active { transform: scale(.97); }
+button:focus-visible { outline: 2px solid white; outline-offset: 5px; }
+.hint { font-size: 13px; color: #b8a5cc; }
+footer { color: #ad9cbe; font-size: 12px; letter-spacing: .05em; }
+.footer-line { flex: 1; height: 1px; background: #c6a1dd25; }
+.count { color: #f8d49f; font-variant-numeric: tabular-nums; }
+@media (max-width: 560px) { .page { padding: 23px 20px 20px; } .mark { font-size: 11px; letter-spacing: .13em; } .date { font-size: 11px; letter-spacing: .07em; } main { padding: 0 0 40px; } .hero { padding: 20px 0 40px; } .year { margin-top: 28px; } h1 { margin-top: 26px; } footer { font-size: 11px; gap: 9px; } .hint { font-size: 12px; } }
+@media (max-height: 630px) and (min-width: 600px) { .year { font-size: 140px; } main { padding: 0 0 40px; } .hero { padding: 14px 0; } h1 { font-size: 43px; margin-top: 12px; } .action { margin-top: 18px; } .page { padding-top: 15px; padding-bottom: 15px; } }
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<canvas id="fireworks" aria-hidden="true"></canvas>
+<div class="page">
+<header><div class="mark"><span>✧</span> Hello, World</div><div class="date">01 JANUARI 2027</div></header>
+<main>
+<section class="hero">
+  <div class="eyebrow">Selamat Tahun Baru</div>
+  <div class="year" aria-label="2027">2027</div>
+  <h1>Selamat ulang tahun, <em>Dunia!</em></h1>
+  <p class="message">Untuk semua mimpi yang belum terwujud, cerita yang belum ditulis, dan hari-hari indah yang menanti kita.</p>
+  <div class="action">
+    <button id="celebrate" type="button"><span aria-hidden="true">✦</span> Nyalakan langit!</button>
+    <div class="hint">Klik atau sentuh di mana saja untuk menyalakan kembang api.</div>
+    <a class="wish-link" href="#wishes">Tulis harapanmu untuk 2027</a>
+  </div>
+</section>
+<section class="wishes" id="wishes" aria-labelledby="wish-title">
+  <h2 id="wish-title">Satu harapan untuk 2027.</h2>
+  <p class="wishes-intro">Apa yang kamu doakan untuk tahun baru ini? Titipkan harapanmu pada langit malam.</p>
+  <form id="wish-form">
+    <div class="form-names">
+      <div class="field">
+        <label for="wish-from">From</label>
+        <input id="wish-from" name="from" type="text" placeholder="Nama pengirim" autocomplete="name" maxlength="60" required>
+      </div>
+      <div class="field">
+        <label for="wish-to">To</label>
+        <input id="wish-to" name="to" type="text" placeholder="Nama penerima" maxlength="60" required>
+      </div>
+    </div>
+    <div class="field">
+      <div class="message-label">
+        <label for="wish-message">Message</label>
+        <span id="message-length" aria-hidden="true">0 / 500</span>
+      </div>
+      <textarea id="wish-message" name="message" placeholder="Tulis ucapan, doa, atau harapanmu untuk 2027…" maxlength="500" rows="4" required></textarea>
+    </div>
+    <button type="submit"><span aria-hidden="true">✧</span> Kirim ucapan</button>
+    <p id="wish-status" role="status"></p>
+  </form>
+</section>
+<section class="wish-wall" id="wish-wall" aria-labelledby="wall-title">
+  <div class="wall-heading">
+    <div>
+      <h2 id="wall-title">Dinding Harapan</h2>
+      <p>Setiap harapan adalah cahaya kecil di langit 2027.</p>
+    </div>
+    <span id="wish-total">0 harapan terkirim</span>
+  </div>
+  <ul id="wish-list"></ul>
+</section>
+</main>
+<footer><span>Bab baru, harapan baru.</span><span class="footer-line"></span><span><span class="count" id="count">0</span> kembang api</span></footer>
+</div>
+<script>
+const sky = document.getElementById('sky');
+const canvas = document.getElementById('fireworks');
+const background = sky.getContext('2d');
+const ctx = canvas.getContext('2d');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const colors = [38, 49, 328, 277, 182, 207, 15];
+const sparks = [];
+const flashes = [];
+const rockets = [];
+let width, height, ratio, last = 0, total = 0;
+let timers = [];
+const random = (min, max) => min + Math.random() * (max - min);
+function resize() {
+  width = innerWidth; height = innerHeight; ratio = Math.min(devicePixelRatio || 1, 2);
+  for (const item of [sky, canvas]) {
+    item.width = width * ratio; item.height = height * ratio;
+    item.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
+  }
+  background.clearRect(0, 0, width, height);
+  const starCount = Math.min(360, Math.floor(width * height / 3700));
+  for (let i = 0; i < starCount; i++) {
+    const x = random(0, width), y = random(0, height), r = random(.25, 1.3);
+    background.fillStyle = 'rgba(239,221,255,' + random(.18,.8) + ')';
+    background.beginPath(); background.arc(x,y,r,0,Math.PI*2); background.fill();
+  }
+}
+function burst(x, y, hue = colors[Math.floor(Math.random()*colors.length)]) {
+  const size = Math.min(width, height) / 740;
+  const amount = reduceMotion.matches ? 36 : 110;
+  const velocity = Math.max(.65, Math.min(1.35, size));
+  for (let i = 0; i < amount; i++) {
+    const angle = 2*Math.PI*i/amount + random(-.045,.045);
+    const speed = random(2.4, 7.2) * velocity;
+    sparks.push({x,y,px:x,py:y,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,
+      hue: hue+random(-18,18), life: 1, decay: random(.009,.017), thickness: random(.7,1.65)});
+  }
+  flashes.push({x,y,hue,life:1});
+  if (sparks.length > 5500) sparks.splice(0, sparks.length - 5500);
+  document.getElementById('count').textContent = ++total;
+}
+function launch(x,y,hue) {
+  if (reduceMotion.matches) { burst(x,y,hue); return; }
+  rockets.push({x: x+random(-38,38), y:height+12, targetX:x, targetY:y, hue, progress:0});
+}
+function frame(now) {
+  const dt = Math.min(2, (now-last)/16.67 || 1);
+  last = now;
+  ctx.clearRect(0,0,width,height);
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i=rockets.length-1;i>=0;i--) {
+    const r=rockets[i], px=r.x, py=r.y;
+    r.progress += .038*dt;
+    r.x += (r.targetX-r.x)*.13*dt;
+    r.y += (r.targetY-r.y)*.13*dt;
+    ctx.strokeStyle = 'hsla('+r.hue+',100%,75%,.9)';
+    ctx.lineWidth=2;
+    ctx.beginPath(); ctx.moveTo(px,py);ctx.lineTo(r.x,r.y);ctx.stroke();
+    if (r.progress >= 1 || r.y-r.targetY < 9) {
+      burst(r.targetX,r.targetY,r.hue); rockets.splice(i,1);
+    }
+  }
+  for (let i=flashes.length-1;i>=0;i--) {
+    const f=flashes[i]; f.life-=.085*dt;
+    if (f.life<=0) {flashes.splice(i,1);continue;}
+    const glow=ctx.createRadialGradient(f.x,f.y,0,f.x,f.y,90);
+    glow.addColorStop(0,'hsla('+f.hue+',100%,75%,'+(f.life*.43)+')');
+    glow.addColorStop(1,'transparent');
+    ctx.fillStyle=glow;ctx.fillRect(f.x-90,f.y-90,180,180);
+  }
+  for (let i=sparks.length-1;i>=0;i--) {
+    const p=sparks[i];p.life-=p.decay*dt;
+    if(p.life<=0){sparks.splice(i,1);continue;}
+    p.px=p.x;p.py=p.y;
+    p.vx*=Math.pow(.981,dt);p.vy*=Math.pow(.981,dt);p.vy+=.055*dt;
+    p.x+=p.vx*dt;p.y+=p.vy*dt;
+    ctx.strokeStyle='hsla('+p.hue+',100%,'+(60+p.life*30)+'%,'+p.life+')';
+    ctx.lineWidth=p.thickness;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(p.px-p.vx*2.3,p.py-p.vy*2.3);ctx.stroke();
+    if (p.life>.35 && Math.random()<.14) {
+      ctx.fillStyle='rgba(255,247,218,'+(p.life*.8)+')';ctx.fillRect(p.x,p.y,1.6,1.6);
+    }
+  }
+  ctx.globalCompositeOperation = 'source-over';
+  requestAnimationFrame(frame);
+}
+function show() {
+  timers.forEach(clearTimeout);timers=[];
+  const positions=[[.15,.24],[.83,.22],[.28,.16],[.72,.32],[.09,.55],[.9,.53],[.49,.12],[.23,.4],[.78,.46]];
+  positions.forEach(([x,y],i) => {
+    timers.push(setTimeout(()=>launch(width*x,height*y,colors[i%colors.length]),i*230));
+  });
+}
+document.addEventListener('pointerdown',event=>{
+  if(event.target.closest('button, a, form') || event.button !== 0) return;
+  burst(event.clientX,event.clientY);
+});
+document.getElementById('celebrate').addEventListener('click',show);
+document.addEventListener('keydown',event=>{
+  if(event.code==='Space' && event.target===document.body){event.preventDefault();show();}
+});
+const wishForm = document.getElementById('wish-form');
+const wishFrom = document.getElementById('wish-from');
+const wishTo = document.getElementById('wish-to');
+const wishMessage = document.getElementById('wish-message');
+const messageLength = document.getElementById('message-length');
+const wishStatus = document.getElementById('wish-status');
+const wishList = document.getElementById('wish-list');
+const wishTotal = document.getElementById('wish-total');
+const wishStorageKey = 'new-year-2027-wishes';
+let wishes = [];
+const inspirations = [
+  {from: 'Aku', to: 'Keluargaku', message: 'Semoga orang-orang tersayang selalu sehat, bahagia, dan punya banyak waktu bersama.'},
+  {from: 'Aku', to: 'Diri sendiri', message: 'Semoga tahun ini membawa keberanian untuk mulai dan kekuatan untuk terus melangkah.'},
+  {from: 'Aku', to: 'Diriku di masa depan', message: 'Semoga aku lebih sabar pada diriku sendiri dan lebih berani menjalani hidup.'},
+  {from: 'Sahabatmu', to: 'Teman-teman', message: 'Semoga selalu dipertemukan dengan orang-orang baik dan tawa yang tulus.'},
+  {from: 'Aku', to: 'Kita semua', message: 'Semoga setiap langkah kecil membawa kita semakin dekat pada hal-hal yang kita impikan.'},
+  {from: 'Seseorang di bumi', to: 'Dunia', message: 'Semoga 2027 menjadi tahun yang lebih damai, penuh kasih, dan harapan bagi semua.'}
+];
+try {
+  const saved = JSON.parse(localStorage.getItem(wishStorageKey) || '[]');
+  if (Array.isArray(saved)) {
+    for (const item of saved) {
+      if (!item) continue;
+      if (typeof item.from === 'string' && typeof item.to === 'string' && typeof item.message === 'string') {
+        wishes.push(item);
+      } else if (typeof item.name === 'string' && typeof item.wish === 'string') {
+        wishes.push({from: item.name, to: 'Dunia', message: item.wish});
+      }
+    }
+  }
+} catch {}
+function renderWishes() {
+  wishList.replaceChildren();
+  [...wishes, ...inspirations].forEach((item, index) => {
+    const entry = document.createElement('li');
+    entry.className = 'wish-entry';
+    const recipient = document.createElement('div');
+    recipient.className = 'wish-recipient';
+    const toLabel = document.createElement('span');
+    toLabel.className = 'wish-label';
+    toLabel.textContent = 'To';
+    const to = document.createElement('strong');
+    to.textContent = item.to;
+    recipient.append(toLabel, to);
+    const message = document.createElement('p');
+    message.textContent = item.message;
+    const sender = document.createElement('div');
+    sender.className = 'wish-sender';
+    const fromLabel = document.createElement('span');
+    fromLabel.className = 'wish-label';
+    fromLabel.textContent = 'From';
+    const from = document.createElement('strong');
+    from.textContent = item.from;
+    sender.append(fromLabel, from);
+    entry.append(recipient, message, sender);
+    if (index >= wishes.length) {
+      const label = document.createElement('span');
+      label.className = 'example-label';
+      label.textContent = 'Inspirasi';
+      entry.append(label);
+    }
+    wishList.append(entry);
+  });
+  wishTotal.textContent = wishes.length + ' harapan terkirim';
+}
+function updateMessageLength() {
+  messageLength.textContent = wishMessage.value.length + ' / 500';
+}
+wishMessage.addEventListener('input', updateMessageLength);
+wishForm.addEventListener('submit', event => {
+  event.preventDefault();
+  const from = wishFrom.value.trim();
+  const to = wishTo.value.trim();
+  const message = wishMessage.value.trim();
+  if (!from || !to || !message) {
+    wishStatus.textContent = 'Lengkapi From, To, dan Message terlebih dahulu.';
+    (!from ? wishFrom : !to ? wishTo : wishMessage).focus();
+    return;
+  }
+  wishes.unshift({ from, to, message });
+  let saved = true;
+  try {
+    localStorage.setItem(wishStorageKey, JSON.stringify(wishes));
+  } catch {
+    saved = false;
+  }
+  renderWishes();
+  wishForm.reset();
+  updateMessageLength();
+  wishStatus.textContent = saved
+    ? 'Ucapanmu untuk ' + to + ' sudah terkirim! ✨'
+    : 'Ucapanmu untuk ' + to + ' tampil selama halaman terbuka.';
+  show();
+  wishList.firstElementChild?.scrollIntoView({behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center'});
+});
+renderWishes();
+window.addEventListener('resize',resize);
+resize();requestAnimationFrame(frame);
+if(!reduceMotion.matches){
+  setTimeout(()=>launch(width*.17,height*.28,38),250);
+  setTimeout(()=>launch(width*.83,height*.26,328),750);
+  setTimeout(()=>launch(width*.76,height*.48,277),1250);
+}
+</script>
+</body>
+</html>
