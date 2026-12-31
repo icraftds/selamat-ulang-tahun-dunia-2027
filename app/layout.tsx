@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Analytics } from "@vercel/analytics/next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Nav } from "@/components/Nav";
@@ -50,5 +51,6 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
       </footer>
     </div>
     <Music src={audioSrc} />
+    <Analytics />
   </body></html>;
 }
