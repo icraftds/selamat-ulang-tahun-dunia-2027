@@ -5,13 +5,13 @@ Aplikasi Next.js App Router dengan Neon PostgreSQL, Drizzle ORM, dan Vercel Func
 ## Menjalankan lokal
 
 1. Jalankan `npm install`.
-2. Buat database Neon, salin `.env.example` ke `.env.local`, lalu isi `DATABASE_URL` dengan connection string Neon.
+2. Hubungkan Neon dengan Neon CLI atau salin `.env.example` ke `.env.local` lalu isi `DATABASE_URL` (pooled) dan `DATABASE_URL_UNPOOLED` (direct untuk migrasi).
 3. Jalankan `npm run db:migrate` untuk membuat tabel.
 4. Jalankan `npm run dev` dan buka alamat yang ditampilkan Next.js.
 
 ## Deploy di Vercel
 
-Impor repositori sebagai project Next.js. Hubungkan Neon melalui Vercel Marketplace atau atur `DATABASE_URL` pada project. Terapkan migration ke database tujuan sebelum menerima ucapan. Vercel menggunakan `npm run build`.
+Impor repositori sebagai project Next.js. Hubungkan Neon melalui Vercel Marketplace atau atur `DATABASE_URL` pada project. Untuk migrasi lokal, gunakan `DATABASE_URL_UNPOOLED`. Terapkan migration ke database tujuan sebelum menerima ucapan. Vercel menggunakan `npm run build`.
 
 ## Musik
 
