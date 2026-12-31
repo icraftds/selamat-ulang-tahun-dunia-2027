@@ -8,6 +8,7 @@
 <title>Selamat Ulang Tahun, Dunia! ✨ 2027</title>
 <style>
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 :root { color-scheme: dark; font-family: "Avenir Next", Avenir, system-ui, sans-serif; color: #fff8ea; }
 body { margin: 0; min-height: 100svh; background: radial-gradient(ellipse at 50% 110%, #362651 0%, transparent 58%), radial-gradient(ellipse at 10% 42%, #201534 0%, transparent 45%), #08071c; overflow-x: hidden; }
 canvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; }
@@ -45,7 +46,7 @@ html { scroll-behavior: smooth; }
 .wall-heading h2 { font: 400 clamp(30px, 5vw, 48px)/1.1 Georgia, serif; letter-spacing: -.04em; color: #f8d49f; margin: 0 0 8px; }
 .wall-heading p { color: #d0bfdf; line-height: 1.5; margin: 0; }
 #wish-total { color: #f8d49f; white-space: nowrap; font-size: 14px; font-variant-numeric: tabular-nums; }
-#wish-list { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wish-grid { padding: 0; margin: 0; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .wish-entry { --accent: #f8d49f; position: relative; min-height: 255px; display: flex; flex-direction: column; background: linear-gradient(150deg, #35263f, #17132a); padding: 23px; border: 1px solid #cfacdc35; border-radius: 18px; overflow: hidden; overflow-wrap: anywhere; box-shadow: 0 12px 30px #0002; transition: transform .2s, border-color .2s; }
 .wish-entry:nth-child(3n + 2) { --accent: #e2b2ef; background: linear-gradient(150deg, #39264a, #17132a); }
 .wish-entry:nth-child(3n + 3) { --accent: #a5e1dc; background: linear-gradient(150deg, #233a44, #17132a); }
@@ -54,12 +55,12 @@ html { scroll-behavior: smooth; }
 .wish-recipient::after { content: "✧"; color: var(--accent); font-size: 30px; line-height: 1; position: absolute; top: 0; right: 0; }
 .wish-label { font-size: 11px; font-weight: 650; letter-spacing: .15em; text-transform: uppercase; color: #c8b5d8; }
 .wish-recipient strong { color: var(--accent); font: 400 25px/1.18 Georgia, serif; }
-.wish-entry p { margin: 0 0 22px; color: #eee4f1; white-space: pre-wrap; line-height: 1.65; flex: 1; }
+.wish-entry p { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; margin: 0 0 22px; color: #eee4f1; white-space: pre-wrap; line-height: 1.65; flex: 1; }
 .wish-sender { display: flex; flex-direction: column; gap: 4px; padding-top: 13px; border-top: 1px solid #e6d3eb25; }
 .wish-sender strong { color: var(--accent); font-size: 15px; font-weight: 650; }
 .wish-entry .example-label { align-self: flex-start; margin-top: 12px; color: #d5bedb; font-size: 12px; letter-spacing: .05em; }
-@media (max-width: 850px) { #wish-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) { .wish-wall { margin-top: 45px; } #wish-list { grid-template-columns: 1fr; } .wall-heading { align-items: flex-start; flex-direction: column; gap: 9px; } .wish-entry { min-height: 240px; } }
+@media (max-width: 850px) { .wish-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .wish-wall { margin-top: 45px; } .wish-grid { grid-template-columns: 1fr; } .wall-heading { align-items: flex-start; flex-direction: column; gap: 9px; } .wish-entry { min-height: 240px; } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 .eyebrow { color: #e9bc84; font-size: 12px; font-weight: 600; letter-spacing: .28em; display: flex; align-items: center; gap: 13px; text-transform: uppercase; }
 .eyebrow::before, .eyebrow::after { content: ''; width: 30px; height: 1px; background: linear-gradient(90deg, transparent, #b18f66); }
@@ -79,14 +80,54 @@ footer { color: #ad9cbe; font-size: 12px; letter-spacing: .05em; }
 .count { color: #f8d49f; font-variant-numeric: tabular-nums; }
 @media (max-width: 560px) { .page { padding: 23px 20px 20px; } .mark { font-size: 11px; letter-spacing: .13em; } .date { font-size: 11px; letter-spacing: .07em; } main { padding: 0 0 40px; } .hero { padding: 20px 0 40px; } .year { margin-top: 28px; } h1 { margin-top: 26px; } footer { font-size: 11px; gap: 9px; } .hint { font-size: 12px; } }
 @media (max-height: 630px) and (min-width: 600px) { .year { font-size: 140px; } main { padding: 0 0 40px; } .hero { padding: 14px 0; } h1 { font-size: 43px; margin-top: 12px; } .action { margin-top: 18px; } .page { padding-top: 15px; padding-bottom: 15px; } }
+header { flex-wrap: wrap; }
+.mark { text-decoration: none; }
+.page-nav { display: flex; gap: 20px; align-items: center; flex-wrap: wrap; }
+.page-nav a { font-size: 14px; color: #d7c5e5; text-decoration: none; }
+.page-nav a:hover, .page-nav a[aria-current="page"] { color: #f8d49f; }
+.nav-link { color: #f8d49f; font-size: 14px; text-decoration: none; border-bottom: 1px solid #e9bc8480; padding-bottom: 4px; }
+.nav-link:hover { color: #fff8ea; }
+.goals-field { margin: 0; border: 0; padding: 0; min-width: 0; }
+.goals-field legend { padding: 0; margin-bottom: 8px; font-size: 14px; font-weight: 600; color: #f1e5f6; }
+.goals-field .hint { margin: 0 0 12px; line-height: 1.5; }
+#goal-fields { display: grid; gap: 10px; }
+.goal-row { display: flex; align-items: center; gap: 8px; }
+.goal-row input { flex: 1; min-width: 0; }
+#wish-form .subtle-button { width: auto; box-shadow: none; border: 1px solid #c6a1dd45; border-radius: 10px; background: transparent; color: #f8d49f; font-size: 14px; padding: 10px 13px; }
+#add-goal { margin-top: 12px; }
+#wish-form .remove-goal { color: #d7c5e5; flex-shrink: 0; font-size: 18px; }
+.card-link { display: flex; flex-direction: column; text-decoration: none; color: inherit; flex: 1; height: 100%; }
+.card-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; border-radius: 6px; }
+.card-more { color: var(--accent); font-size: 13px; margin-top: 13px; }
+.wish-page { max-width: 1120px; margin: 55px auto 0; text-align: left; }
+.view-heading { margin: 0 0 24px; font: 400 clamp(34px, 6vw, 60px)/1.1 Georgia, serif; color: #f8d49f; letter-spacing: -.04em; overflow-wrap: anywhere; }
+.section-heading { font: 400 clamp(24px, 4vw, 36px)/1.2 Georgia, serif; color: #f8d49f; margin: 0 0 20px; }
+.wish-page-intro { color: #d0bfdf; line-height: 1.65; margin: -12px 0 32px; }
+.detail-page { max-width: 850px; }
+.detail-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin: 0 0 25px; }
+.letter { position: relative; text-align: left; background: linear-gradient(145deg, #302341f0, #151127f5); padding: clamp(24px, 6vw, 58px); border: 1px solid #e6bb8a45; border-radius: 26px; box-shadow: 0 16px 70px #0004; overflow-wrap: anywhere; }
+.letter .view-heading { margin: 6px 0 25px; }
+.letter-message { white-space: pre-wrap; color: #eee4f1; font-size: clamp(16px, 2vw, 19px); line-height: 1.9; margin: 16px 0 34px; }
+.letter-goals { border-top: 1px solid #c6a1dd35; padding-top: 26px; margin: 0 0 34px; }
+.letter-goals h2 { font: 400 26px/1.2 Georgia, serif; color: #f8d49f; margin: 0 0 18px; }
+#detail-goals { display: grid; gap: 10px; padding: 0; margin: 0; list-style: none; }
+#detail-goals li { position: relative; padding: 12px 15px 12px 42px; border: 1px solid #c6a1dd35; border-radius: 12px; background: #0c091d65; line-height: 1.6; color: #eee4f1; white-space: pre-wrap; }
+#detail-goals li::before { content: "✧"; color: #f8d49f; position: absolute; left: 15px; top: 12px; }
+.letter-signature { border-top: 1px solid #c6a1dd35; padding-top: 24px; display: grid; gap: 7px; }
+.letter-signature strong { font: italic 400 28px Georgia, serif; color: #f8d49f; }
+.related { margin-top: 44px; }
+#detail-notice { color: #f8d49f; font-size: 14px; margin-bottom: 20px; }
+.empty-state { padding: 28px; border: 1px solid #c6a1dd35; border-radius: 16px; line-height: 1.7; color: #d0bfdf; background: #17132a; }
+@media (max-width: 560px) { .page-nav { gap: 14px; } .page-nav a { font-size: 13px; } .wish-page { margin-top: 35px; } .date { display: none; } }
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <canvas id="fireworks" aria-hidden="true"></canvas>
 <div class="page">
-<header><div class="mark"><span>✧</span> Hello, World</div><div class="date">01 JANUARI 2027</div></header>
+<header><a class="mark" href="#home"><span>✧</span> Hello, World</a><nav class="page-nav" aria-label="Navigasi"><a href="#wishes">Tulis harapan</a><a id="all-link" href="#all-wishes">Semua harapan</a></nav><div class="date">01 JANUARI 2027</div></header>
 <main>
+<div id="home-view">
 <section class="hero">
   <div class="eyebrow">Selamat Tahun Baru</div>
   <div class="year" aria-label="2027">2027</div>
@@ -115,11 +156,17 @@ footer { color: #ad9cbe; font-size: 12px; letter-spacing: .05em; }
     <div class="field">
       <div class="message-label">
         <label for="wish-message">Message</label>
-        <span id="message-length" aria-hidden="true">0 / 500</span>
+        <span id="message-length" aria-hidden="true">0 karakter</span>
       </div>
-      <textarea id="wish-message" name="message" placeholder="Tulis ucapan, doa, atau harapanmu untuk 2027…" maxlength="500" rows="4" required></textarea>
+      <textarea id="wish-message" name="message" placeholder="Tulis ucapan, doa, atau harapanmu untuk 2027…" rows="9" required></textarea>
     </div>
-    <button type="submit"><span aria-hidden="true">✧</span> Kirim ucapan</button>
+    <fieldset class="goals-field field">
+      <legend>Daftar harapan (opsional)</legend>
+      <p class="hint">Tambahkan satu per satu hal yang ingin kamu wujudkan di tahun 2027.</p>
+      <div id="goal-fields"></div>
+      <button type="button" class="subtle-button" id="add-goal">+ Tambah harapan</button>
+    </fieldset>
+    <button type="submit"><span aria-hidden="true">✧</span> Simpan ucapan</button>
     <p id="wish-status" role="status"></p>
   </form>
 </section>
@@ -129,9 +176,36 @@ footer { color: #ad9cbe; font-size: 12px; letter-spacing: .05em; }
       <h2 id="wall-title">Dinding Harapan</h2>
       <p>Setiap harapan adalah cahaya kecil di langit 2027.</p>
     </div>
-    <span id="wish-total">0 harapan terkirim</span>
+    <a class="nav-link" href="#all-wishes">Lihat semua harapan</a>
   </div>
-  <ul id="wish-list"></ul>
+  <ul id="wish-list" class="wish-grid"></ul>
+</section>
+</div>
+<section id="all-view" class="wish-page" aria-labelledby="all-title" hidden>
+  <div class="detail-top"><a class="nav-link" href="#home">Beranda</a><a class="nav-link" href="#wishes">+ Tulis harapan</a></div>
+  <h1 id="all-title" class="view-heading" tabindex="-1">Semua Harapan Kita</h1>
+  <p class="wish-page-intro">Kumpulan cerita, ucapan, dan doa untuk tahun yang baru.</p>
+  <div class="wall-heading"><h2 class="section-heading">Ucapan tersimpan</h2><span id="wish-total">0 harapan terkirim</span></div>
+  <p class="empty-state" id="empty-wishes" hidden>Belum ada ucapan tersimpan. <a class="nav-link" href="#wishes">Tulis ucapan pertama</a>.</p>
+  <ul id="all-list" class="wish-grid"></ul>
+  <div class="related"><h2 class="section-heading">Inspirasi harapan</h2><ul id="inspiration-list" class="wish-grid"></ul></div>
+</section>
+<section id="detail-view" class="wish-page detail-page" aria-labelledby="detail-title" hidden>
+  <div class="detail-top"><a class="nav-link" href="#all-wishes">Semua harapan</a><a class="nav-link" href="#wishes">+ Tulis ucapan baru</a></div>
+  <p id="detail-notice" role="status" hidden></p>
+  <article class="letter" id="letter">
+    <span class="wish-label">To</span>
+    <h1 id="detail-title" class="view-heading" tabindex="-1"></h1>
+    <span class="wish-label">Message</span>
+    <div class="letter-message" id="detail-message"></div>
+    <section class="letter-goals" id="letter-goals" hidden>
+      <h2>Daftar Harapan 2027</h2>
+      <ul id="detail-goals"></ul>
+    </section>
+    <div class="letter-signature"><span class="wish-label">From</span><strong id="detail-from"></strong></div>
+  </article>
+  <p id="missing-wish" class="empty-state" hidden>Ucapan ini tidak ditemukan di browser ini. <a class="nav-link" href="#all-wishes">Lihat semua harapan</a>.</p>
+  <section class="related" id="related-section"><h2 class="section-heading">Harapan lainnya</h2><ul id="related-list" class="wish-grid"></ul></section>
 </section>
 </main>
 <footer><span>Bab baru, harapan baru.</span><span class="footer-line"></span><span><span class="count" id="count">0</span> kembang api</span></footer>
@@ -243,67 +317,146 @@ const wishTo = document.getElementById('wish-to');
 const wishMessage = document.getElementById('wish-message');
 const messageLength = document.getElementById('message-length');
 const wishStatus = document.getElementById('wish-status');
-const wishList = document.getElementById('wish-list');
-const wishTotal = document.getElementById('wish-total');
+const goalFields = document.getElementById('goal-fields');
 const wishStorageKey = 'new-year-2027-wishes';
+const homeView = document.getElementById('home-view');
+const allView = document.getElementById('all-view');
+const detailView = document.getElementById('detail-view');
+const wishTotal = document.getElementById('wish-total');
+const detailNotice = document.getElementById('detail-notice');
 let wishes = [];
+let savedNotice = null;
 const inspirations = [
-  {from: 'Aku', to: 'Keluargaku', message: 'Semoga orang-orang tersayang selalu sehat, bahagia, dan punya banyak waktu bersama.'},
-  {from: 'Aku', to: 'Diri sendiri', message: 'Semoga tahun ini membawa keberanian untuk mulai dan kekuatan untuk terus melangkah.'},
-  {from: 'Aku', to: 'Diriku di masa depan', message: 'Semoga aku lebih sabar pada diriku sendiri dan lebih berani menjalani hidup.'},
-  {from: 'Sahabatmu', to: 'Teman-teman', message: 'Semoga selalu dipertemukan dengan orang-orang baik dan tawa yang tulus.'},
-  {from: 'Aku', to: 'Kita semua', message: 'Semoga setiap langkah kecil membawa kita semakin dekat pada hal-hal yang kita impikan.'},
-  {from: 'Seseorang di bumi', to: 'Dunia', message: 'Semoga 2027 menjadi tahun yang lebih damai, penuh kasih, dan harapan bagi semua.'}
+  {id:'inspiration-family',from:'Aku',to:'Keluargaku',message:'Semoga orang-orang tersayang selalu sehat, bahagia, dan punya banyak waktu bersama.',goals:['Lebih sering berkumpul bersama','Menjaga kesehatan keluarga']},
+  {id:'inspiration-dream',from:'Aku',to:'Diri sendiri',message:'Semoga tahun ini membawa keberanian untuk mulai dan kekuatan untuk terus melangkah.',goals:['Mulai hal yang selama ini ditunda','Rayakan setiap kemajuan kecil']},
+  {id:'inspiration-future',from:'Aku',to:'Diriku di masa depan',message:'Semoga aku lebih sabar pada diriku sendiri dan lebih berani menjalani hidup.',goals:['Luangkan waktu untuk diri sendiri','Berani mencoba hal baru']},
+  {id:'inspiration-friends',from:'Sahabatmu',to:'Teman-teman',message:'Semoga selalu dipertemukan dengan orang-orang baik dan tawa yang tulus.',goals:['Menjaga silaturahmi','Membuat kenangan bersama']},
+  {id:'inspiration-journey',from:'Aku',to:'Kita semua',message:'Semoga setiap langkah kecil membawa kita semakin dekat pada hal-hal yang kita impikan.',goals:['Belajar sesuatu setiap hari','Bersyukur atas perjalanan ini']},
+  {id:'inspiration-world',from:'Seseorang di bumi',to:'Dunia',message:'Semoga 2027 menjadi tahun yang lebih damai, penuh kasih, dan harapan bagi semua.',goals:['Sebarkan kebaikan','Jaga bumi bersama']}
 ];
-try {
+function makeId() {
+  return globalThis.crypto?.randomUUID?.() || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
+}
+function readWishes() {
   const saved = JSON.parse(localStorage.getItem(wishStorageKey) || '[]');
-  if (Array.isArray(saved)) {
-    for (const item of saved) {
-      if (!item) continue;
-      if (typeof item.from === 'string' && typeof item.to === 'string' && typeof item.message === 'string') {
-        wishes.push(item);
-      } else if (typeof item.name === 'string' && typeof item.wish === 'string') {
-        wishes.push({from: item.name, to: 'Dunia', message: item.wish});
-      }
+  if (!Array.isArray(saved)) return [];
+  return saved.flatMap((item, index) => {
+    if (!item) return [];
+    const id = typeof item.id === 'string' ? item.id : 'legacy-' + index;
+    const goals = Array.isArray(item.goals) ? item.goals.filter(goal => typeof goal === 'string') : [];
+    if (typeof item.from === 'string' && typeof item.to === 'string' && typeof item.message === 'string') {
+      return [{id,from:item.from,to:item.to,message:item.message,goals}];
     }
-  }
-} catch {}
-function renderWishes() {
-  wishList.replaceChildren();
-  [...wishes, ...inspirations].forEach((item, index) => {
-    const entry = document.createElement('li');
-    entry.className = 'wish-entry';
-    const recipient = document.createElement('div');
-    recipient.className = 'wish-recipient';
-    const toLabel = document.createElement('span');
-    toLabel.className = 'wish-label';
-    toLabel.textContent = 'To';
-    const to = document.createElement('strong');
-    to.textContent = item.to;
-    recipient.append(toLabel, to);
-    const message = document.createElement('p');
-    message.textContent = item.message;
-    const sender = document.createElement('div');
-    sender.className = 'wish-sender';
-    const fromLabel = document.createElement('span');
-    fromLabel.className = 'wish-label';
-    fromLabel.textContent = 'From';
-    const from = document.createElement('strong');
-    from.textContent = item.from;
-    sender.append(fromLabel, from);
-    entry.append(recipient, message, sender);
-    if (index >= wishes.length) {
-      const label = document.createElement('span');
-      label.className = 'example-label';
-      label.textContent = 'Inspirasi';
-      entry.append(label);
+    if (typeof item.name === 'string' && typeof item.wish === 'string') {
+      return [{id,from:item.name,to:'Dunia',message:item.wish,goals}];
     }
-    wishList.append(entry);
+    return [];
   });
+}
+function persistWishes() {
+  localStorage.setItem(wishStorageKey, JSON.stringify(wishes));
+}
+try {
+  wishes = readWishes();
+  if (wishes.length) persistWishes();
+} catch {}
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content !== undefined) node.textContent = content;
+  return node;
+}
+function addGoal(value = '') {
+  const row = element('div', 'goal-row');
+  const input = element('input');
+  input.type = 'text';
+  input.name = 'goal';
+  input.placeholder = 'Contoh: Lebih banyak waktu bersama keluarga';
+  input.setAttribute('aria-label', 'Poin harapan');
+  input.value = value;
+  const remove = element('button', 'subtle-button remove-goal', '×');
+  remove.type = 'button';
+  remove.setAttribute('aria-label', 'Hapus poin harapan');
+  remove.addEventListener('click', () => row.remove());
+  row.append(input, remove);
+  goalFields.append(row);
+  return input;
+}
+document.getElementById('add-goal').addEventListener('click', () => addGoal().focus());
+addGoal();
+function renderCards(list, items) {
+  list.replaceChildren();
+  for (const item of items) {
+    const entry = element('li','wish-entry');
+    const link = element('a','card-link');
+    link.href = '#wish/' + encodeURIComponent(item.id);
+    const recipient = element('div','wish-recipient');
+    recipient.append(element('span','wish-label','To'), element('strong','',item.to));
+    const message = element('p','',item.message);
+    const sender = element('div','wish-sender');
+    sender.append(element('span','wish-label','From'), element('strong','',item.from));
+    link.append(recipient, message, sender);
+    if (item.id.startsWith('inspiration-')) {
+      link.append(element('span','example-label','Inspirasi'));
+    }
+    link.append(element('span','card-more','Baca selengkapnya'));
+    entry.append(link);
+    list.append(entry);
+  }
+}
+function renderWishes() {
+  renderCards(document.getElementById('wish-list'), [...wishes, ...inspirations].slice(0, 6));
+  renderCards(document.getElementById('all-list'), wishes);
+  renderCards(document.getElementById('inspiration-list'), inspirations);
   wishTotal.textContent = wishes.length + ' harapan terkirim';
+  document.getElementById('empty-wishes').hidden = wishes.length !== 0;
+}
+function renderDetail(id) {
+  const item = [...wishes, ...inspirations].find(entry => entry.id === id);
+  document.getElementById('letter').hidden = !item;
+  document.getElementById('missing-wish').hidden = !!item;
+  document.getElementById('related-section').hidden = !item;
+  detailNotice.hidden = savedNotice?.id !== id;
+  if (!item) return;
+  if (!detailNotice.hidden) detailNotice.textContent = savedNotice.text;
+  document.getElementById('detail-title').textContent = item.to;
+  document.getElementById('detail-message').textContent = item.message;
+  document.getElementById('detail-from').textContent = item.from;
+  const goals = document.getElementById('detail-goals');
+  goals.replaceChildren();
+  for (const goal of item.goals) goals.append(element('li','',goal));
+  document.getElementById('letter-goals').hidden = item.goals.length === 0;
+  renderCards(document.getElementById('related-list'), [...wishes, ...inspirations].filter(entry => entry.id !== id).slice(0, 3));
+}
+function route() {
+  const hash = location.hash;
+  const isAll = hash === '#all-wishes';
+  const isDetail = hash.startsWith('#wish/');
+  homeView.hidden = isAll || isDetail;
+  allView.hidden = !isAll;
+  detailView.hidden = !isDetail;
+  const allLink = document.getElementById('all-link');
+  if (isAll) allLink.setAttribute('aria-current','page');
+  else allLink.removeAttribute('aria-current');
+  if (isDetail) {
+    let id;
+    try { id = decodeURIComponent(hash.slice(6)); } catch { id = ''; }
+    renderDetail(id);
+    document.title = 'Ucapan Tahun Baru 2027';
+  } else if (isAll) {
+    renderWishes();
+    document.title = 'Semua Harapan Kita · 2027';
+  } else {
+    document.title = 'Selamat Ulang Tahun, Dunia! ✨ 2027';
+  }
+  if (hash === '#wishes') {
+    document.getElementById('wishes').scrollIntoView({behavior:reduceMotion.matches?'instant':'smooth'});
+  } else {
+    window.scrollTo({top:0,behavior:'instant'});
+  }
 }
 function updateMessageLength() {
-  messageLength.textContent = wishMessage.value.length + ' / 500';
+  messageLength.textContent = wishMessage.value.length + ' karakter';
 }
 wishMessage.addEventListener('input', updateMessageLength);
 wishForm.addEventListener('submit', event => {
@@ -316,23 +469,30 @@ wishForm.addEventListener('submit', event => {
     (!from ? wishFrom : !to ? wishTo : wishMessage).focus();
     return;
   }
-  wishes.unshift({ from, to, message });
+  const goals = [...goalFields.querySelectorAll('input')].map(input => input.value.trim()).filter(Boolean);
+  const item = {id:makeId(),from,to,message,goals};
   let saved = true;
   try {
-    localStorage.setItem(wishStorageKey, JSON.stringify(wishes));
-  } catch {
-    saved = false;
-  }
+    const latest = readWishes();
+    const existingIds = new Set(latest.map(entry => entry.id));
+    wishes = [...latest, ...wishes.filter(entry => !existingIds.has(entry.id))];
+  } catch {}
+  wishes.unshift(item);
+  try { persistWishes(); } catch { saved = false; }
   renderWishes();
   wishForm.reset();
+  goalFields.replaceChildren();
+  addGoal();
   updateMessageLength();
-  wishStatus.textContent = saved
-    ? 'Ucapanmu untuk ' + to + ' sudah terkirim! ✨'
-    : 'Ucapanmu untuk ' + to + ' tampil selama halaman terbuka.';
+  wishStatus.textContent = '';
+  savedNotice = {id:item.id,text:saved?'Ucapanmu sudah tersimpan. Selamat tahun baru! ✨':'Ucapanmu tampil selama halaman ini terbuka.'};
+  location.hash = '#wish/' + encodeURIComponent(item.id);
+  route();
   show();
-  wishList.firstElementChild?.scrollIntoView({behavior: reduceMotion.matches ? 'instant' : 'smooth', block: 'center'});
 });
+window.addEventListener('hashchange',route);
 renderWishes();
+route();
 window.addEventListener('resize',resize);
 resize();requestAnimationFrame(frame);
 if(!reduceMotion.matches){
