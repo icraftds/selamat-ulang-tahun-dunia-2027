@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { RouteLink as Link } from "@/components/RouteLink";
 import { WishForm } from "@/components/WishForm";
 
 export const metadata:Metadata = {title:"Tulis harapan"};

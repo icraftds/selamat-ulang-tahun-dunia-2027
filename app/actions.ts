@@ -1,8 +1,8 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { revalidatePath } from "next/cache";
-import { createWish, databaseConfigured } from "@/lib/db";
+import { revalidatePath, revalidateTag } from "next/cache";
+import { createWish, databaseConfigured, WISH_LIST_CACHE_TAG } from "@/lib/db";
 
 export type FormState = { error: string };
 
@@ -22,6 +22,7 @@ export async function saveWish(_state: FormState, form: FormData): Promise<FormS
   } catch {
     return {error:"Ucapan belum tersimpan. Coba lagi sebentar."};
   }
+  revalidateTag(WISH_LIST_CACHE_TAG);
   revalidatePath("/");
   revalidatePath("/wishes");
   redirect("/wish/" + id + "?saved=1");

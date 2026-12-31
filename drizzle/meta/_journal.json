@@ -1,5 +1,20 @@
 {
   "version": "7",
   "dialect": "postgresql",
-  "entries": [{"idx": 0, "version": "7", "when": 1798761600000, "tag": "0000_wishes", "breakpoints": true}]
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1798761600000,
+      "tag": "0000_wishes",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798739534381,
+      "tag": "0001_wishes_created_at_index",
+      "breakpoints": true
+    }
+  ]
 }

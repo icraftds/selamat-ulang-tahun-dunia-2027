@@ -16,11 +16,11 @@ export function Fireworks() {
     const sparks = [];
     const flashes = [];
     const rockets = [];
-    let width, height, ratio, last = 0, animationFrame = 0;
+    let width, height, ratio, last = 0, animationFrame = null;
     let timers = [];
     const random = (min, max) => min + Math.random() * (max - min);
     function resize() {
-      width = innerWidth; height = innerHeight; ratio = Math.min(devicePixelRatio || 1, 2);
+      width = innerWidth; height = innerHeight; ratio = Math.min(devicePixelRatio || 1, 1.5, Math.sqrt(2500000 / (width * height)));
       for (const item of [sky, canvas]) {
         item.width = width * ratio; item.height = height * ratio;
         item.getContext('2d').setTransform(ratio, 0, 0, ratio, 0, 0);
@@ -35,7 +35,7 @@ export function Fireworks() {
     }
     function burst(x, y, hue = colors[Math.floor(Math.random()*colors.length)]) {
       const size = Math.min(width, height) / 740;
-      const amount = reduceMotion.matches ? 36 : 110;
+      const amount = reduceMotion.matches ? 24 : width < 768 ? 64 : 84;
       const velocity = Math.max(.65, Math.min(1.35, size));
       for (let i = 0; i < amount; i++) {
         const angle = 2*Math.PI*i/amount + random(-.045,.045);
@@ -44,15 +44,22 @@ export function Fireworks() {
           hue: hue+random(-18,18), life: 1, decay: random(.009,.017), thickness: random(.7,1.65)});
       }
       flashes.push({x,y,hue,life:1});
-      if (sparks.length > 5500) sparks.splice(0, sparks.length - 5500);
-
+      if (sparks.length > 1200) sparks.splice(0, sparks.length - 1200);
+      scheduleFrame();
     }
     function launch(x,y,hue) {
       if (reduceMotion.matches) { burst(x,y,hue); return; }
       rockets.push({x: x+random(-38,38), y:height+12, targetX:x, targetY:y, hue, progress:0});
+      scheduleFrame();
+    }
+    function scheduleFrame() {
+      if (animationFrame === null && !document.hidden) animationFrame = requestAnimationFrame(frame);
     }
     function frame(now) {
-      const dt = Math.min(2, (now-last)/16.67 || 1);
+      animationFrame = null;
+      if (document.hidden) return;
+      if (last && now-last < 30) { scheduleFrame(); return; }
+      const dt = last ? Math.min(3, (now-last)/16.67) : 1;
       last = now;
       ctx.clearRect(0,0,width,height);
       ctx.globalCompositeOperation = 'lighter';
@@ -90,7 +97,8 @@ export function Fireworks() {
         }
       }
       ctx.globalCompositeOperation = 'source-over';
-      animationFrame = requestAnimationFrame(frame);
+      if (sparks.length || rockets.length || flashes.length) scheduleFrame();
+      else last = 0;
     }
     function show() {
       timers.forEach(clearTimeout);timers=[];
@@ -113,8 +121,19 @@ export function Fireworks() {
     document.addEventListener('keydown', onKey);
     window.addEventListener('celebrate',show);
     window.addEventListener('resize',resize);
+    function onVisibility() {
+      if (document.hidden) {
+        if (animationFrame !== null) cancelAnimationFrame(animationFrame);
+        animationFrame = null;
+        last = 0;
+        sparks.length = rockets.length = flashes.length = 0;
+        ctx.clearRect(0,0,width,height);
+        timers.forEach(clearTimeout);
+        timers = [];
+      }
+    }
+    document.addEventListener('visibilitychange', onVisibility);
     resize();
-    animationFrame = requestAnimationFrame(frame);
     const auto = setInterval(() => {
       if (reduceMotion.matches || document.hidden) return;
       const side = Math.random() < .5 ? random(.05,.27) : random(.73,.95);
@@ -122,7 +141,7 @@ export function Fireworks() {
     }, 1250);
     const opening = setTimeout(() => { if (!reduceMotion.matches) show(); }, 450);
     return () => {
-      cancelAnimationFrame(animationFrame);
+      if (animationFrame !== null) cancelAnimationFrame(animationFrame);
       clearInterval(auto);
       clearTimeout(opening);
       timers.forEach(clearTimeout);
@@ -130,6 +149,7 @@ export function Fireworks() {
       window.removeEventListener('celebrate',show);
       document.removeEventListener('pointerdown',onPointer);
       document.removeEventListener('keydown',onKey);
+      document.removeEventListener('visibilitychange',onVisibility);
     };
   }, []);
   return <><canvas ref={skyRef} id="sky" aria-hidden="true" /><canvas ref={fireworksRef} id="fireworks" aria-hidden="true" /></>;

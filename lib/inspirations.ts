@@ -1,8 +1,9 @@
 import type { Wish } from "./schema";
 
-export type WishCardData = Omit<Wish, "createdAt"> & { createdAt: Date | null };
+export type WishDetailData = Omit<Wish, "createdAt"> & { createdAt: string | null };
+export type WishCardData = Omit<WishDetailData, "goals">;
 
-export const inspirations: WishCardData[] = [
+export const inspirations: WishDetailData[] = [
   {id:"inspiration-family",from:"Aku",to:"Keluargaku",message:"Semoga orang-orang tersayang selalu sehat, bahagia, dan punya banyak waktu bersama.",goals:["Lebih sering berkumpul bersama","Menjaga kesehatan keluarga"],createdAt:null},
   {id:"inspiration-dream",from:"Aku",to:"Diri sendiri",message:"Semoga tahun ini membawa keberanian untuk mulai dan kekuatan untuk terus melangkah.",goals:["Mulai hal yang selama ini ditunda","Rayakan setiap kemajuan kecil"],createdAt:null},
   {id:"inspiration-future",from:"Aku",to:"Diriku di masa depan",message:"Semoga aku lebih sabar pada diriku sendiri dan lebih berani menjalani hidup.",goals:["Luangkan waktu untuk diri sendiri","Berani mencoba hal baru"],createdAt:null},

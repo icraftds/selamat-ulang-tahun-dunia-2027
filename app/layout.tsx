@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { Nav } from "@/components/Nav";
+import { Music } from "@/components/Music";
 import { Fireworks } from "@/components/Fireworks";
 import "./globals.css";
 
@@ -15,9 +16,10 @@ export default function RootLayout({children}: Readonly<{children: React.ReactNo
   return <html lang="id"><body>
     <Fireworks />
     <div className="page">
-      <Nav initial={initial} musicAvailable={existsSync(join(process.cwd(),"public/audio/new-year.wav"))} />
+      <Nav initial={initial} />
       <main>{children}</main>
       <footer><span>Bab baru, harapan baru.</span><span className="footer-line" /><span>Ditulis untuk masa depan ✧</span></footer>
     </div>
+    <Music available={existsSync(join(process.cwd(),"public/audio/new-year.wav"))} />
   </body></html>;
 }

@@ -1,8 +1,8 @@
-import Link from "next/link";
+import { RouteLink as Link } from "@/components/RouteLink";
 import { Suspense } from "react";
 import { DateLabel } from "@/components/DateLabel";
-import { Celebrate } from "@/components/Celebrate";
 import { WishCards } from "@/components/WishCards";
+import { DataLoadError } from "@/components/DataLoadError";
 import { CardsSkeleton } from "@/components/Skeleton";
 import { listWishes } from "@/lib/db";
 import { inspirations } from "@/lib/inspirations";
@@ -10,8 +10,12 @@ import { inspirations } from "@/lib/inspirations";
 export const dynamic = "force-dynamic";
 
 async function RecentWishes() {
-  const wishes = await listWishes();
-  return <WishCards items={[...wishes,...inspirations].slice(0,6)} />;
+  try {
+    const wishes = await listWishes(6);
+    return <WishCards items={[...wishes,...inspirations].slice(0,6)} />;
+  } catch {
+    return <><DataLoadError message="Ucapan terbaru belum dapat dimuat." /><WishCards items={inspirations} /></>;
+  }
 }
 
 export default function Home() {
@@ -23,7 +27,6 @@ export default function Home() {
       <h1>Selamat ulang tahun, <em>Dunia!</em></h1>
       <p className="message">Untuk semua mimpi yang belum terwujud, cerita yang belum ditulis, dan hari-hari indah yang menanti kita.</p>
       <div className="action">
-        <Celebrate />
         <p className="hint">Klik atau sentuh langit untuk menyalakan kembang api.</p>
         <div className="hero-links"><Link className="primary-link" href="/wish/create">✧ Tulis harapanmu</Link><Link className="secondary-link" href="/wishes">Semua harapan kita</Link></div>
       </div>
