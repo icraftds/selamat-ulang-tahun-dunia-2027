@@ -12,28 +12,35 @@ function clampPosition(position: Position, panel: HTMLElement): Position {
   };
 }
 
-export function Music({src}: {src: string | null}) {
+export function Music({ src }: { src: string | null }) {
   const available = Boolean(src);
   const audio = useRef<HTMLAudioElement>(null);
   const panel = useRef<HTMLDivElement>(null);
-  const drag = useRef<{pointerId:number; x:number; y:number; startX:number; startY:number; moved:boolean}|null>(null);
+  const drag = useRef<{
+    pointerId: number;
+    x: number;
+    y: number;
+    startX: number;
+    startY: number;
+    moved: boolean;
+  } | null>(null);
   const suppressClick = useRef(false);
   const autoplayArmed = useRef(true);
   const [playing, setPlaying] = useState(false);
   const [unavailable, setUnavailable] = useState(false);
-  const [position, setPosition] = useState<Position|null>(null);
+  const [position, setPosition] = useState<Position | null>(null);
   const [dragging, setDragging] = useState(false);
 
   useEffect(() => {
     const player = audio.current;
     if (!player || !available) return;
-    player.volume = 0.32;
+    player.volume = 0.35;
     const start = (event: globalThis.PointerEvent) => {
       if ((event.target as HTMLElement)?.closest(".music-float")) return;
       document.removeEventListener("pointerdown", start);
-      if (autoplayArmed.current) {
+      if (autoplayArmed.current && player.paused) {
         autoplayArmed.current = false;
-        void player.play().catch(() => setPlaying(false));
+        void player.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
       }
     };
     document.addEventListener("pointerdown", start);
@@ -41,62 +48,105 @@ export function Music({src}: {src: string | null}) {
   }, [available]);
 
   useEffect(() => {
-    const resize = () => setPosition(current => current && panel.current ? clampPosition(current,panel.current) : current);
-    window.addEventListener("resize",resize);
-    return () => window.removeEventListener("resize",resize);
+    const resize = () =>
+      setPosition((current) =>
+        current && panel.current ? clampPosition(current, panel.current) : current,
+      );
+    window.addEventListener("resize", resize);
+    return () => window.removeEventListener("resize", resize);
   }, []);
 
   function beginDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (!panel.current || event.button !== 0) return;
+    if (!panel.current || (event.pointerType === "mouse" && event.button !== 0)) return;
     const rect = panel.current.getBoundingClientRect();
     suppressClick.current = false;
-    drag.current = {pointerId:event.pointerId,x:event.clientX-rect.left,y:event.clientY-rect.top,startX:event.clientX,startY:event.clientY,moved:false};
-    event.currentTarget.setPointerCapture(event.pointerId);
+    drag.current = {
+      pointerId: event.pointerId,
+      x: event.clientX - rect.left,
+      y: event.clientY - rect.top,
+      startX: event.clientX,
+      startY: event.clientY,
+      moved: false,
+    };
   }
 
   function moveDrag(event: PointerEvent<HTMLButtonElement>) {
     if (!panel.current || drag.current?.pointerId !== event.pointerId) return;
-    if (!drag.current.moved && Math.hypot(event.clientX-drag.current.startX,event.clientY-drag.current.startY)<7) return;
+    const dist = Math.hypot(
+      event.clientX - drag.current.startX,
+      event.clientY - drag.current.startY,
+    );
+    if (!drag.current.moved && dist < 12) return;
     if (!drag.current.moved) {
       drag.current.moved = true;
       suppressClick.current = true;
       setDragging(true);
+      try {
+        event.currentTarget.setPointerCapture(event.pointerId);
+      } catch {
+        // Ignore if pointer capture is unsupported
+      }
     }
-    setPosition(clampPosition({left:event.clientX-drag.current.x,top:event.clientY-drag.current.y},panel.current));
+    setPosition(
+      clampPosition(
+        { left: event.clientX - drag.current.x, top: event.clientY - drag.current.y },
+        panel.current,
+      ),
+    );
   }
 
   function endDrag(event: PointerEvent<HTMLButtonElement>) {
     if (drag.current?.pointerId !== event.pointerId) return;
+    const wasMoved = drag.current.moved;
     drag.current = null;
     setDragging(false);
-    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+    if (wasMoved && event.currentTarget.hasPointerCapture(event.pointerId)) {
+      try {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
   }
 
   function moveWithKeyboard(event: KeyboardEvent<HTMLButtonElement>) {
     if (!panel.current) return;
-    if (event.key === "Escape") { setPosition(null); return; }
-    const moves: Record<string,Position> = {
-      ArrowLeft:{left:-24,top:0}, ArrowRight:{left:24,top:0},
-      ArrowUp:{left:0,top:-24}, ArrowDown:{left:0,top:24},
+    if (event.key === "Escape") {
+      setPosition(null);
+      return;
+    }
+    const moves: Record<string, Position> = {
+      ArrowLeft: { left: -24, top: 0 },
+      ArrowRight: { left: 24, top: 0 },
+      ArrowUp: { left: 0, top: -24 },
+      ArrowDown: { left: 0, top: 24 },
     };
     const move = moves[event.key];
     if (!move) return;
     event.preventDefault();
     const rect = panel.current.getBoundingClientRect();
-    setPosition(clampPosition({left:rect.left+move.left,top:rect.top+move.top},panel.current));
+    setPosition(
+      clampPosition({ left: rect.left + move.left, top: rect.top + move.top }, panel.current),
+    );
   }
 
   async function toggle() {
     const player = audio.current;
     if (!player) return;
     autoplayArmed.current = false;
+    setUnavailable(false);
     if (!player.paused) {
       player.pause();
+      setPlaying(false);
       return;
     }
     try {
+      player.volume = 0.35;
       await player.play();
-    } catch { setPlaying(false); }
+      setPlaying(true);
+    } catch {
+      setPlaying(false);
+    }
   }
 
   function handleClick(event: MouseEvent<HTMLButtonElement>) {
@@ -104,13 +154,63 @@ export function Music({src}: {src: string | null}) {
       suppressClick.current = false;
       return;
     }
-    if (available && !unavailable) void toggle();
+    if (available) {
+      void toggle();
+    }
   }
 
-  return <div ref={panel} className={"music-float"+(dragging?" music-float--dragging":"")} style={position?{left:position.left,top:position.top,right:"auto",bottom:"auto"}:undefined}>
-    {available && src && <audio ref={audio} src={src} loop preload="none" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setUnavailable(true)} />}
-    <button className={"music-toggle"+(playing?" music-toggle--playing":"")} type="button" aria-pressed={playing} aria-disabled={unavailable || !available} aria-label={unavailable || !available ? "Musik belum tersedia; dapat digeser" : playing ? "Matikan musik; dapat digeser" : "Nyalakan musik; dapat digeser"} onClick={handleClick} title={unavailable || !available ? "Musik belum tersedia" : playing ? "Matikan musik" : "Nyalakan musik"} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag} onKeyDown={moveWithKeyboard}>
-      <span className="music-note" aria-hidden="true">♫</span>
-    </button>
-  </div>;
+  return (
+    <div
+      ref={panel}
+      className={"music-float" + (dragging ? " music-float--dragging" : "")}
+      style={
+        position
+          ? { left: position.left, top: position.top, right: "auto", bottom: "auto" }
+          : undefined
+      }
+    >
+      {available && src && (
+        <audio
+          ref={audio}
+          src={src}
+          loop
+          preload="auto"
+          playsInline
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onError={() => setUnavailable(true)}
+        />
+      )}
+      <button
+        className={"music-toggle" + (playing ? " music-toggle--playing" : "")}
+        type="button"
+        aria-pressed={playing}
+        aria-disabled={unavailable || !available}
+        aria-label={
+          unavailable || !available
+            ? "Musik belum tersedia"
+            : playing
+              ? "Matikan musik"
+              : "Nyalakan musik"
+        }
+        onClick={handleClick}
+        title={
+          unavailable || !available
+            ? "Musik belum tersedia"
+            : playing
+              ? "Musik ON (klik untuk matikan)"
+              : "Musik OFF (klik untuk nyalakan)"
+        }
+        onPointerDown={beginDrag}
+        onPointerMove={moveDrag}
+        onPointerUp={endDrag}
+        onPointerCancel={endDrag}
+        onKeyDown={moveWithKeyboard}
+      >
+        <span className="music-note" aria-hidden="true">
+          {playing ? "♫" : "✕"}
+        </span>
+      </button>
+    </div>
+  );
 }
