@@ -230,10 +230,8 @@ button:disabled { cursor:wait; opacity:.65; transform:none; }
 }
 @media(max-width:480px) { .music-float { right:12px; bottom:12px; } .site-header .date { letter-spacing:.04em; font-size:10px; } }
 
-/* WishFeed: Scroll Lazy-Load + Numbered Pagination */
-.wish-feed { display: flex; flex-direction: column; gap: 20px; }
-.wish-feed-loading { margin-top: 4px; }
-.wish-feed-sentinel { height: 1px; width: 100%; }
+/* WishFeed: Numbered Pagination */
+.wish-feed { display: flex; flex-direction: column; gap: 20px; scroll-margin-top: 96px; }
 .wish-feed-error { color: #f8b4b4; font-size: 13px; text-align: center; margin: 4px 0; }
 .wish-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; margin-top: 8px; padding-top: 18px; border-top: 1px solid #c6a1dd26; }
 .wish-pagination-meta { font-size: 13px; color: #c8b5d8; font-variant-numeric: tabular-nums; }
@@ -294,7 +292,7 @@ button:disabled { cursor:wait; opacity:.65; transform:none; }
     overflow-x: auto;
     max-width: calc(100% - 88px);
     scrollbar-width: none;
-    justify-content: flex-start;
+    justify-content: safe center;
     padding: 2px 0;
   }
   .wish-pagination .page-numbers::-webkit-scrollbar { display: none; }

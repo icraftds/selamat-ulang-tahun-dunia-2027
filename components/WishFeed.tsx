@@ -5,11 +5,13 @@ import { WishCards } from "@/components/WishCards";
 import { CardsSkeleton } from "@/components/Skeleton";
 import type { WishCardData } from "@/lib/inspirations";
 
+const MAX_PAGE_SIZE = 15;
+
 interface WishFeedProps {
   initialItems: WishCardData[];
   total: number;
   initialPage?: number;
-  pageSize: number;
+  pageSize?: number;
   syncUrl?: boolean;
 }
 
@@ -17,50 +19,52 @@ export function WishFeed({
   initialItems,
   total: initialTotal,
   initialPage = 1,
-  pageSize,
+  pageSize = MAX_PAGE_SIZE,
   syncUrl = false,
 }: WishFeedProps) {
-  const [items, setItems] = useState<WishCardData[]>(initialItems);
+  const effectivePageSize = Math.min(Math.max(1, pageSize), MAX_PAGE_SIZE);
+  const [items, setItems] = useState<WishCardData[]>(() =>
+    initialItems.slice(0, effectivePageSize),
+  );
   const [total, setTotal] = useState<number>(initialTotal);
   const [currentPage, setCurrentPage] = useState<number>(initialPage);
-  const [loadedPage, setLoadedPage] = useState<number>(initialPage);
   const [searchInput, setSearchInput] = useState("");
   const [activeQuery, setActiveQuery] = useState("");
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [isSwitchingPage, setIsSwitchingPage] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
-  const sentinelRef = useRef<HTMLDivElement>(null);
+  const feedRef = useRef<HTMLDivElement>(null);
   const abortRef = useRef<AbortController | null>(null);
   const didMountSearch = useRef(false);
 
-  const totalPages = Math.max(1, Math.ceil(total / pageSize));
-  const hasMore = loadedPage < totalPages;
+  const totalPages = Math.max(1, Math.ceil(total / effectivePageSize));
+  const safeCurrentPage = Math.min(Math.max(1, currentPage), totalPages);
+  const startItem = total === 0 ? 0 : (safeCurrentPage - 1) * effectivePageSize + 1;
+  const endItem = total === 0 ? 0 : Math.min(total, startItem + items.length - 1);
 
   const fetchPage = useCallback(
     async (
       targetPage: number,
-      mode: "append" | "replace",
       queryOverride?: string,
+      shouldScroll = false,
     ) => {
       const q = (queryOverride !== undefined ? queryOverride : activeQuery).trim();
+      const nextPage = Math.max(1, targetPage);
 
-      if (mode === "replace") {
-        abortRef.current?.abort();
-      }
+      abortRef.current?.abort();
       const controller = new AbortController();
       abortRef.current = controller;
 
-      if (mode === "append") {
-        setIsLoadingMore(true);
-      } else {
-        setIsSwitchingPage(true);
-      }
+      setIsSwitchingPage(true);
       setErrorMsg("");
+
+      if (shouldScroll) {
+        feedRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
 
       try {
         const params = new URLSearchParams({
-          page: String(targetPage),
-          limit: String(pageSize),
+          page: String(nextPage),
+          limit: String(effectivePageSize),
         });
         if (q) params.set("q", q);
 
@@ -76,37 +80,34 @@ export function WishFeed({
         };
 
         setTotal(data.total);
-        if (mode === "append") {
-          setItems((prev) => {
-            const seen = new Set(prev.map((w) => w.id));
-            const next = [...prev];
-            for (const w of data.items) {
-              if (!seen.has(w.id)) next.push(w);
-            }
-            return next;
-          });
-          setLoadedPage(data.page);
-        } else {
-          setItems(data.items);
-          setCurrentPage(data.page);
-          setLoadedPage(data.page);
-          if (syncUrl && !q && typeof window !== "undefined") {
-            const nextUrl =
-              data.page <= 1 ? "/wishes" : `/wishes?page=${data.page}`;
-            window.history.replaceState(null, "", nextUrl);
-          }
+        setItems(data.items.slice(0, effectivePageSize));
+        setCurrentPage(data.page);
+
+        if (syncUrl && !q && typeof window !== "undefined") {
+          const nextUrl =
+            data.page <= 1 ? "/wishes" : `/wishes?page=${data.page}`;
+          window.history.replaceState(null, "", nextUrl);
         }
       } catch (err) {
         if ((err as Error)?.name === "AbortError") return;
         setErrorMsg("Sebagian ucapan belum dapat dimuat. Coba lagi.");
       } finally {
         if (!controller.signal.aborted) {
-          setIsLoadingMore(false);
           setIsSwitchingPage(false);
         }
       }
     },
-    [activeQuery, pageSize, syncUrl],
+    [activeQuery, effectivePageSize, syncUrl],
+  );
+
+  const handlePageChange = useCallback(
+    (targetPage: number) => {
+      if (isSwitchingPage) return;
+      const clamped = Math.min(Math.max(1, targetPage), totalPages);
+      if (clamped === safeCurrentPage) return;
+      void fetchPage(clamped, undefined, true);
+    },
+    [fetchPage, isSwitchingPage, safeCurrentPage, totalPages],
   );
 
   // Debounced live search (300ms)
@@ -119,44 +120,38 @@ export function WishFeed({
     const timer = setTimeout(() => {
       setActiveQuery(trimmed);
       if (trimmed === "" && initialPage === 1) {
-        setItems(initialItems);
+        abortRef.current?.abort();
+        setItems(initialItems.slice(0, effectivePageSize));
         setTotal(initialTotal);
         setCurrentPage(1);
-        setLoadedPage(1);
         setErrorMsg("");
+        setIsSwitchingPage(false);
+        if (syncUrl && typeof window !== "undefined") {
+          window.history.replaceState(null, "", "/wishes");
+        }
         return;
       }
-      void fetchPage(1, "replace", trimmed);
+      void fetchPage(1, trimmed, false);
     }, 300);
 
     return () => clearTimeout(timer);
-  }, [fetchPage, initialItems, initialPage, initialTotal, searchInput]);
-
-  // Lazy load next batch automatically when scrolling near bottom
-  useEffect(() => {
-    const el = sentinelRef.current;
-    if (!el || !hasMore || isLoadingMore || isSwitchingPage) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (entries[0]?.isIntersecting) {
-          void fetchPage(loadedPage + 1, "append");
-        }
-      },
-      { rootMargin: "220px 0px" },
-    );
-
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [fetchPage, hasMore, isLoadingMore, isSwitchingPage, loadedPage]);
+  }, [
+    effectivePageSize,
+    fetchPage,
+    initialItems,
+    initialPage,
+    initialTotal,
+    searchInput,
+    syncUrl,
+  ]);
 
   function getPageNumbers(): Array<number | "..."> {
     if (totalPages <= 7) {
       return Array.from({ length: totalPages }, (_, i) => i + 1);
     }
     const pages: Array<number | "..."> = [1];
-    const start = Math.max(2, currentPage - 1);
-    const end = Math.min(totalPages - 1, currentPage + 1);
+    const start = Math.max(2, safeCurrentPage - 1);
+    const end = Math.min(totalPages - 1, safeCurrentPage + 1);
     if (start > 2) pages.push("...");
     for (let p = start; p <= end; p++) pages.push(p);
     if (end < totalPages - 1) pages.push("...");
@@ -165,7 +160,7 @@ export function WishFeed({
   }
 
   return (
-    <div className="wish-feed">
+    <div ref={feedRef} className="wish-feed">
       {/* Ideal Search Bar */}
       <form
         className="wish-search-bar"
@@ -174,7 +169,7 @@ export function WishFeed({
           e.preventDefault();
           const trimmed = searchInput.trim();
           setActiveQuery(trimmed);
-          void fetchPage(1, "replace", trimmed);
+          void fetchPage(1, trimmed, false);
         }}
       >
         <span className="wish-search-icon" aria-hidden="true">
@@ -215,7 +210,7 @@ export function WishFeed({
       )}
 
       {isSwitchingPage ? (
-        <CardsSkeleton count={Math.min(pageSize, 6)} />
+        <CardsSkeleton count={Math.min(effectivePageSize, 6)} />
       ) : items.length > 0 ? (
         <WishCards items={items} />
       ) : (
@@ -231,23 +226,13 @@ export function WishFeed({
         </div>
       )}
 
-      {isLoadingMore && (
-        <div className="wish-feed-loading" aria-live="polite">
-          <CardsSkeleton count={3} />
-        </div>
-      )}
-
       {errorMsg && <p className="wish-feed-error">{errorMsg}</p>}
-
-      {hasMore && (
-        <div ref={sentinelRef} className="wish-feed-sentinel" aria-hidden="true" />
-      )}
 
       {totalPages > 1 && items.length > 0 && (
         <nav className="wish-pagination" aria-label="Navigasi halaman ucapan">
           <div className="wish-pagination-meta">
-            Menampilkan <strong>{items.length}</strong> dari{" "}
-            <strong>{total}</strong> harapan · Hal {loadedPage} / {totalPages}
+            Menampilkan <strong>{startItem}–{endItem}</strong> dari{" "}
+            <strong>{total}</strong> harapan · Hal {safeCurrentPage} / {totalPages}
           </div>
 
           <div className="wish-pagination-controls">
@@ -255,8 +240,8 @@ export function WishFeed({
               type="button"
               className="page-btn"
               aria-label="Halaman sebelumnya"
-              disabled={currentPage <= 1 || isSwitchingPage}
-              onClick={() => void fetchPage(currentPage - 1, "replace")}
+              disabled={safeCurrentPage <= 1 || isSwitchingPage}
+              onClick={() => handlePageChange(safeCurrentPage - 1)}
             >
               <span aria-hidden="true">‹</span>
               <span className="page-btn-label">Sebelumnya</span>
@@ -273,13 +258,13 @@ export function WishFeed({
                     key={p}
                     type="button"
                     className={
-                      p === currentPage || (p >= currentPage && p <= loadedPage)
+                      p === safeCurrentPage
                         ? "page-num page-num--active"
                         : "page-num"
                     }
-                    aria-current={p === currentPage ? "page" : undefined}
+                    aria-current={p === safeCurrentPage ? "page" : undefined}
                     disabled={isSwitchingPage}
-                    onClick={() => void fetchPage(p, "replace")}
+                    onClick={() => handlePageChange(p)}
                   >
                     {p}
                   </button>
@@ -291,8 +276,8 @@ export function WishFeed({
               type="button"
               className="page-btn"
               aria-label="Halaman berikutnya"
-              disabled={loadedPage >= totalPages || isSwitchingPage}
-              onClick={() => void fetchPage(loadedPage + 1, "replace")}
+              disabled={safeCurrentPage >= totalPages || isSwitchingPage}
+              onClick={() => handlePageChange(safeCurrentPage + 1)}
             >
               <span className="page-btn-label">Berikutnya</span>
               <span aria-hidden="true">›</span>

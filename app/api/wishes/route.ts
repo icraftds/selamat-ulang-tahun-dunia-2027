@@ -20,7 +20,7 @@ export async function GET(request: NextRequest) {
       ? rawPage
       : 1;
   const limit =
-    Number.isSafeInteger(rawLimit) && rawLimit >= 3 && rawLimit <= 36
+    Number.isSafeInteger(rawLimit) && rawLimit >= 1 && rawLimit <= WISH_PAGE_SIZE
       ? rawLimit
       : WISH_PAGE_SIZE;
 

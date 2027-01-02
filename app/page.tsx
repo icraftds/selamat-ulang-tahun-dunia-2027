@@ -5,18 +5,18 @@ import { WishCards } from "@/components/WishCards";
 import { WishFeed } from "@/components/WishFeed";
 import { DataLoadError } from "@/components/DataLoadError";
 import { CardsSkeleton } from "@/components/Skeleton";
-import { countWishes, listWishes } from "@/lib/db";
+import { countWishes, listWishes, WISH_PAGE_SIZE } from "@/lib/db";
 import { inspirations } from "@/lib/inspirations";
 
 export const dynamic = "force-dynamic";
 
 async function RecentWishes() {
   try {
-    const [wishes, total] = await Promise.all([listWishes(6, 0), countWishes()]);
+    const [wishes, total] = await Promise.all([listWishes(WISH_PAGE_SIZE, 0), countWishes()]);
     if (total === 0) {
       return <WishCards items={inspirations.slice(0, 6)} />;
     }
-    return <WishFeed initialItems={wishes} total={total} initialPage={1} pageSize={6} />;
+    return <WishFeed initialItems={wishes} total={total} initialPage={1} pageSize={WISH_PAGE_SIZE} />;
   } catch {
     return <><DataLoadError message="Ucapan terbaru belum dapat dimuat." /><WishCards items={inspirations} /></>;
   }

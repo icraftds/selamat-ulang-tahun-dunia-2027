@@ -7,7 +7,7 @@ import { wishes } from "./schema";
 import type { WishCardData, WishDetailData } from "./inspirations";
 
 export const WISH_LIST_CACHE_TAG = "wish-list";
-export const WISH_PAGE_SIZE = 12;
+export const WISH_PAGE_SIZE = 15;
 
 export function databaseConfigured() {
   return Boolean(process.env.DATABASE_URL);
